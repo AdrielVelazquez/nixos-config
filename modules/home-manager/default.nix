@@ -11,6 +11,7 @@
     ./ghostty.nix
     ./git.nix
     ./headroom.nix
+    ./keep-awake.nix
     ./kitty.nix
     ./neovim.nix
     ./niri
