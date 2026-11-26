@@ -5,6 +5,12 @@
   - Implementation documentation and verified project learnings remain allowed; do not confuse them with planning artifacts.
   - Do not delete existing tracked planning documents or rewrite Git history unless separately requested.
 
+  ## Commit completed units of work
+  - When an isolated unit of work is finished and verified, commit it before handoff.
+  - On a git worktree or a new (non-`main`) branch: commit automatically.
+  - On `main`: ask before committing (use the `question` tool) and do not commit without approval.
+  - Stage only the files belonging to that unit; never stage unrelated dirty work.
+
   ## Verify the target first
   - Before making changes, identify the exact target config and the machine/OS required to validate it.
   - Do not assume the edited path name matches the flake output or the machine that must run the verification command.
