@@ -93,6 +93,13 @@
       # Disable PSR to reduce Framework AMD display/GPU resume failures.
       options amdgpu dcdebugmask=0x10
     '';
+    environment.etc."udev/rules.d/70-usb-wakeup.rules".text = ''
+      # MANAGED BY SYSTEM-MANAGER
+      # Let the Corne, Magic Trackpad and the Apple hub they sit behind (Studio Display) wake the system from sleep
+      SUBSYSTEM=="usb", ACTION=="add", ATTR{idVendor}=="1d50", ATTR{idProduct}=="615e", ATTR{power/wakeup}="enabled"
+      SUBSYSTEM=="usb", ACTION=="add", ATTR{idVendor}=="05ac", ATTR{idProduct}=="0324", ATTR{power/wakeup}="enabled"
+      SUBSYSTEM=="usb", ACTION=="add", ATTR{idVendor}=="05ac", ATTR{idProduct}=="8013", ATTR{power/wakeup}="enabled"
+    '';
     services.userborn.enable = false;
   };
 }
