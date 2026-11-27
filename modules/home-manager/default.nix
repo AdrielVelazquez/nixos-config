@@ -28,6 +28,7 @@
     ./opencode-routing.nix
     ./openspec.nix
     ./pi
+    ./quickemu.nix
     ./rio.nix
     ./rtk.nix
     ./snoocert.nix

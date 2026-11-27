@@ -3,6 +3,7 @@
 {
   imports = [ ../adriel-work ];
   home.packages = [ pkgs.codex ];
+  local.quickemu.enable = true;
 
   local.pi.modelRoles = {
     roles = lib.mapAttrs (_: lib.mkOverride 90) {
