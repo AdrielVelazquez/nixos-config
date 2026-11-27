@@ -15,6 +15,7 @@
     ./nix-maintenance.nix
     ./sops.nix
     ./orbit.nix
+    ./leapfrog-globe.nix
     ./zsa-keyboard.nix
     ./snoocert.nix
   ];

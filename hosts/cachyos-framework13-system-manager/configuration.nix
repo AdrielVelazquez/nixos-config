@@ -29,6 +29,7 @@
     };
 
     local.zsa-keyboard.enable = true;
+    local.leapfrog-globe.enable = true;
     local.keychron-keyboard = {
       enable = true;
       inputGroupFallback = true;
