@@ -176,6 +176,7 @@
       tilt
       cloudflared
       google-cloud-sdk
+      awscli2
       tfenv
       brave
       apparmor-utils
