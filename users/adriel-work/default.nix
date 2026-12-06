@@ -155,6 +155,11 @@
   };
   local.snoocert.enable = true;
 
+  # Rendered from secrets/secrets-enc.yaml (snoologin_config); keys/ in the same directory stays unmanaged.
+  sops.secrets.snoologin_config = {
+    path = "${config.home.homeDirectory}/.config/snoologin/config";
+  };
+
   home.sessionVariables = {
     GOPRIVATE = "github.snooguts.net";
   };
