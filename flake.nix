@@ -116,7 +116,10 @@
       };
 
       redditOverlayModule = {
-        nixpkgs.overlays = [ inputs.reddit.overlay ];
+        nixpkgs.overlays = [
+          inputs.reddit.overlay
+          (import ./overlays/reddit-private-go-modules.nix { reddit = inputs.reddit; })
+        ];
       };
 
       fleetPackages = import inputs.nixpkgs-fleet {
