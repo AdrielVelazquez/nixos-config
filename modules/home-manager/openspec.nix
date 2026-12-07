@@ -16,12 +16,14 @@ let
     "openspec-archive-change"
   ];
   generated = pkgs.runCommand "openspec-agent-files-${pkgs.openspec.version}" { } ''
+    export HOME="$TMPDIR/home"
     export XDG_CONFIG_HOME="$TMPDIR/config"
     export OPENSPEC_TELEMETRY=0
     export CI=true
+    mkdir -p "$HOME"
 
     ${lib.getExe pkgs.openspec} init "$TMPDIR/clients" \
-      --tools opencode --profile core --force --no-animation
+      --tools opencode --profile core --force --no-animation --scope project
     mkdir -p "$out"
     cp -R "$TMPDIR/clients/.agents/skills" "$out/skills"
   '';

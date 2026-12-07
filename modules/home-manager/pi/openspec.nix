@@ -12,7 +12,7 @@ let
     export OPENSPEC_TELEMETRY=0
     export CI=true
     mkdir -p "$HOME"
-    ${lib.getExe pkgs.openspec} init "$TMPDIR/client" --tools pi --profile core --force --no-animation
+    ${lib.getExe pkgs.openspec} init "$TMPDIR/client" --tools pi --profile core --force --no-animation --scope project
     mkdir -p "$out"
     cp -R "$TMPDIR/client/.agents/skills" "$out/skills"
   '';
