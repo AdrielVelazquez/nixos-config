@@ -15,6 +15,7 @@
   local.kitty.enable = true;
   local.kitty.lanternCursor.enable = true;
   local.ghostty.enable = true;
+  local.ghostty.lanternCursor.enable = true;
   local.tuios.enable = true;
   local.tuios.integrations.antigravity.enable = true;
   local.starship.enable = true;

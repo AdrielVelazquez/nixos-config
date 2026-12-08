@@ -2,6 +2,7 @@
 {
   lib,
   config,
+  inputs,
   ...
 }:
 
@@ -11,6 +12,8 @@ in
 {
   options.local.ghostty = {
     enable = lib.mkEnableOption "Enables Ghostty Terminal Settings (trial alongside Kitty)";
+
+    lanternCursor.enable = lib.mkEnableOption "the Lantern cursor shader from ghostty-lantern-cursor (Ghostty 1.4+)";
   };
 
   config = lib.mkIf cfg.enable {
@@ -31,6 +34,7 @@ in
 
         # Bundled theme, the same scheme as Kitty's MonaLisa.
         theme = "Mona Lisa";
+        custom-shader = lib.optional cfg.lanternCursor.enable "shaders/lantern-cursor.glsl";
 
         # OLED: force pure black, no transparency
         background = "#000000";
@@ -53,6 +57,10 @@ in
       // lib.optionalAttrs config.local.tuios.enable {
         initial-command = lib.getExe' config.local.tuios.package "tuios";
       };
+    };
+
+    xdg.configFile."ghostty/shaders/lantern-cursor.glsl" = lib.mkIf cfg.lanternCursor.enable {
+      source = "${inputs.ghostty-lantern-cursor}/lantern-cursor.glsl";
     };
   };
 }
