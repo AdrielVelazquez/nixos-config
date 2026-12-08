@@ -83,7 +83,6 @@ in
 
         (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           linux_display_server = "wayland";
-          sync_to_monitor = "no";
         })
 
         (lib.mkIf cfg.enableGpuRecovery {
