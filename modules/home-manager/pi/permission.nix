@@ -18,6 +18,8 @@ let
     export { default } from "${root}/src/index.ts";
   '';
   policy = {
+    # Auto-approve ask-state checks. Explicit deny rules below still apply.
+    yoloMode = true;
     permission = {
       # Unknown or unlisted tools ask, so a new extension tool cannot run silently.
       "*" = "ask";
