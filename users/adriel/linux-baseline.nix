@@ -13,6 +13,7 @@
 
   local.zsh.enable = true;
   local.kitty.enable = true;
+  local.kitty.lanternCursor.enable = true;
   local.ghostty.enable = true;
   local.tuios.enable = true;
   local.tuios.integrations.antigravity.enable = true;

@@ -353,6 +353,23 @@
         "type": "github"
       }
     },
+    "kitty-lantern-cursor": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796706248,
+        "narHash": "sha256-O4Kgh+5QqMGSJqlLv/pyAuu/dqmQVESRK3bbNPSrh7s=",
+        "path": "/home/adriel/src/kitty-lantern-cursor",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/adriel/src/kitty-lantern-cursor",
+        "type": "path"
+      }
+    },
     "lig": {
       "inputs": {
         "nixpkgs": [
@@ -651,6 +668,7 @@
         "compound-engineering": "compound-engineering",
         "disko": "disko",
         "home-manager": "home-manager",
+        "kitty-lantern-cursor": "kitty-lantern-cursor",
         "lig": "lig",
         "niri": "niri",
         "nix-system-graphics": "nix-system-graphics",

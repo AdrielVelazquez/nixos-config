@@ -19,6 +19,12 @@
 
     tuios.url = "github:Gaurav-Gosain/tuios";
 
+    # Lantern cursor shader for kitty. Local path until the repo is pushed: see TODO.md.
+    kitty-lantern-cursor = {
+      url = "path:/home/adriel/src/kitty-lantern-cursor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     lig = {
       url = "github:KevenGoncalves/lig";
       inputs.nixpkgs.follows = "nixpkgs";
