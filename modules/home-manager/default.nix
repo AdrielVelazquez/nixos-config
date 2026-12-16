@@ -11,6 +11,7 @@
     ./ghostty.nix
     ./git.nix
     ./headroom.nix
+    ./keep-awake.nix
     ./kitty.nix
     ./neovim.nix
     ./niri
@@ -18,11 +19,16 @@
     ./noctalia.nix
     ./opencode.nix
     ./opencode-format.nix
+    ./opencode-hashline.nix
+    ./opencode-ast-grep.nix
+    ./opencode-dap.nix
+    ./opencode-ipython.nix
     ./opencode-lsp.nix
     ./opencode-rtk.nix
     ./opencode-routing.nix
     ./openspec.nix
     ./pi
+    ./quickemu.nix
     ./rio.nix
     ./rtk.nix
     ./snoocert.nix

@@ -132,6 +132,11 @@
   services.udev.extraRules = ''
     # NVMe Optimization: Disable kernel scheduler (latency/CPU win)
     ACTION=="add|change", KERNEL=="nvme[0-9]n[0-9]", ATTR{queue/scheduler}="none"
+
+    # USB wake-from-sleep for the external Corne, Magic Trackpad and the Apple hub they sit behind (Studio Display)
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1d50", ATTR{idProduct}=="615e", ATTR{power/wakeup}="enabled"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="0324", ATTR{power/wakeup}="enabled"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="8013", ATTR{power/wakeup}="enabled"
   '';
 
   services.journald.settings.Journal = {

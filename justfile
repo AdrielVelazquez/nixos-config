@@ -208,8 +208,19 @@ bootstrap-cachyos: bootstrap-cachyos-prereqs
 # ============================================================================
 
 # Update all flake inputs
+[script("bash")]
 update:
-    {{inhibit}} nix flake update
+    set +x
+    set -euo pipefail
+    if [[ -n ${GITHUB_TOKEN_CMD:-} ]]; then
+      if ! token=$(sh -c "$GITHUB_TOKEN_CMD" 2>/dev/null) || [[ ! $token =~ ^[a-zA-Z0-9_]+$ ]]; then
+        printf 'just update: GITHUB_TOKEN_CMD did not supply a valid GitHub token. Check the SOPS secret.\n' >&2
+        exit 1
+      fi
+      export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}extra-access-tokens = github.com=$token"
+      unset token
+    fi
+    exec {{inhibit}} nix flake update
 
 # Update a specific input
 update-input input:
@@ -235,6 +246,23 @@ clean: gc optimize
 # List all system generations
 generations:
     sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
+
+# ============================================================================
+# Corne Keyboard (ZMK firmware via zmk-nix)
+# ============================================================================
+
+# Build Corne firmware for both halves without flashing
+corne-build:
+    {{inhibit}} nix build .#corne-firmware --print-build-logs --no-link --print-out-paths
+
+# Flash Corne halves: `just corne-flash` (both, right then left), or `just corne-flash left` for one half
+corne-flash *parts='right left':
+    nix run .#corne-flash -- {{parts}}
+
+# Build then flash both halves: `just corne-update`, or `just corne-update left` for one half
+corne-update *parts='right left': corne-build
+    just corne-flash {{parts}}
+
 
 # ============================================================================
 # Diff & Debug

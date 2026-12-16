@@ -61,6 +61,12 @@ in
       force = true;
     };
 
+    # Keyboard shortcuts pinned to the Zen defaults. Zen rewrites this file when a shortcut changes, which fails against this read-only link.
+    home.file."${config.xdg.configHome}/zen/default/customKeys.json" = {
+      source = ./zen-browser-customKeys.json;
+      force = true;
+    };
+
     # No Longer used in the zen module
     # programs.zen-browser.suppressXdgMigrationWarning = true;
     programs.zen-browser = {
@@ -95,8 +101,7 @@ in
             installation_mode = "normal_installed";
           };
           "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
-            installation_mode = "normal_installed";
+            installation_mode = "blocked";
           };
           "teamgolinks@gmail.com" = {
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/golinks/latest.xpi";

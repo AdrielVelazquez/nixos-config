@@ -108,6 +108,8 @@
     openai-codex.enable = true;
     llm-platform.enable = true;
   };
+  # Daybreak Blue is reached through ChatGPT sign-in, so it sits beside the Codex routing above.
+  local.pi.daybreak.enable = true;
   local.pi = {
     ui = {
       theme = "cyberdream";
@@ -153,6 +155,11 @@
   };
   local.snoocert.enable = true;
 
+  # Rendered from secrets/secrets-enc.yaml (snoologin_config); keys/ in the same directory stays unmanaged.
+  sops.secrets.snoologin_config = {
+    path = "${config.home.homeDirectory}/.config/snoologin/config";
+  };
+
   home.sessionVariables = {
     GOPRIVATE = "github.snooguts.net";
   };
@@ -174,6 +181,7 @@
       tilt
       cloudflared
       google-cloud-sdk
+      awscli2
       tfenv
       brave
       apparmor-utils
