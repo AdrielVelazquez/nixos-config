@@ -67,6 +67,39 @@ in
       force = true;
     };
 
+    # Little Zen is off: its external-link toggle reads defaultRouteExternal from zen-space-routing.jsonlz4, not a pref, and defaults to little-window.
+    # Seeded only when absent, so Zen can rewrite the file afterwards.
+    home.activation.zenDisableLittleZenExternalLinks =
+      let
+        seed = pkgs.writeText "zen-space-routing-seed.py" ''
+          import json
+          import struct
+          import sys
+
+          data = json.dumps({"routes": [], "defaultRouteExternal": "most-recent-space"}).encode()
+          size = len(data)
+          block = bytearray()
+          if size < 15:
+              block.append(size << 4)
+          else:
+              block.append(15 << 4)
+              rest = size - 15
+              while rest >= 255:
+                  block.append(255)
+                  rest -= 255
+              block.append(rest)
+          block += data
+          sys.stdout.buffer.write(b"mozLz40\0" + struct.pack("<I", size) + bytes(block))
+        '';
+      in
+      lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        zenProfile="${config.home.homeDirectory}/.config/zen/default"
+        routing="$zenProfile/zen-space-routing.jsonlz4"
+        if [ -d "$zenProfile" ] && [ ! -e "$routing" ]; then
+          run ${pkgs.python3}/bin/python3 ${seed} > "$routing.tmp" && run mv "$routing.tmp" "$routing"
+        fi
+      '';
+
     # No Longer used in the zen module
     # programs.zen-browser.suppressXdgMigrationWarning = true;
     programs.zen-browser = {
