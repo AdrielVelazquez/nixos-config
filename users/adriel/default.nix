@@ -145,7 +145,7 @@ in
       smol = "opencode-go/glm-5.3-flash:low";
       commit = "@smol";
       widget = "@smol";
-      tiny = "opencode-go/mimo-v2.6-flash:off";
+      tiny = "opencode-go/beam-free:low";
       memory = "@tiny";
       task = "opencode-go/kimi-k2.7-code:off";
       # A second model family from the default gives /advisor an independent review.
@@ -157,6 +157,7 @@ in
       build = "opencode-go/kimi-k2.7-code:off";
       scout = "opencode-go/glm-5.3-flash:low";
       explore = "opencode-go/mimo-v2.6-flash:off";
+      reviewer = "opencode-go/glm-5.3:high";
     };
     # Go limits are a dollar cap per model, and GLM-5.3 has the smallest, so each role has a model with its
     # own cap to move to. Pi falls back on rate limits, quota, overload and context overflow, never on

@@ -24,12 +24,12 @@ assert.ok(!f.required.includes('headroom-codex'), 'Razer must not install the Co
 const expectedRoles = {
   default: 'opencode-go/kimi-k2.7-code:off', plan: 'opencode-go/glm-5.3:high', slow: 'opencode-go/glm-5.3:max',
   smol: 'opencode-go/glm-5.3-flash:low', commit: '@smol', widget: '@smol',
-  tiny: 'opencode-go/mimo-v2.6-flash:off', memory: '@tiny',
+  tiny: 'opencode-go/beam-free:low', memory: '@tiny',
   task: 'opencode-go/kimi-k2.7-code:off', advisor: 'opencode-go/glm-5.3:high', vision: 'opencode-go/kimi-k2.7-code:off',
 };
 const expectedAgents = {
   build: 'opencode-go/kimi-k2.7-code:off', plan: '@plan', scout: 'opencode-go/glm-5.3-flash:low',
-  explore: 'opencode-go/mimo-v2.6-flash:off', title: '@tiny',
+  explore: 'opencode-go/mimo-v2.6-flash:off', title: '@tiny', reviewer: 'opencode-go/glm-5.3:high',
 };
 assert.deepEqual(f.roles, expectedRoles);
 assert.deepEqual(f.taskAgents, expectedAgents);

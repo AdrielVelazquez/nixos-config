@@ -347,7 +347,7 @@ models are refused for any client but OpenCode, and Go is the plan in use. Its r
 | plan, advisor | `opencode-go/glm-5.3:high` | The OpenCode `plan` model; a different family from `default` for `/advisor`. |
 | slow | `opencode-go/glm-5.3:max` | GLM-5.3 accepts only `low`, `high` and `max`. |
 | smol (commit, widget follow) | `opencode-go/glm-5.3-flash:low` | Cheap, image-capable. |
-| tiny (memory follows) | `opencode-go/mimo-v2.6-flash:off` | Cheap and image-capable, with no thinking variants. Go's DeepSeek models need the workspace's Global region, and free models are refused outside OpenCode. |
+| tiny (memory follows) | `opencode-go/beam-free:low` | Free and OpenAI-compatible; supports thinking levels low+. |
 
 Subagents: `build` is Kimi, `plan` follows the `plan` role, `scout` is GLM-5.3-Flash/low, and `explore`
 and `title` use MiMo V2.6 Flash. `checks.pi-razer` resolves every selector against Pi's own

@@ -41,7 +41,7 @@ for Kimi K2.7 Code, which has no variants.
 | plan | `opencode-go/glm-5.3:high` | `/plan` |
 | slow | `opencode-go/glm-5.3:max` | `/slow`, `ultrathink` |
 | smol | `opencode-go/glm-5.3-flash:low` | commit and widget follow it |
-| tiny | `opencode-go/mimo-v2.6-flash:off` | Titles and `/memory`; cheap, image-capable, no thinking variants. No Zen or `-free` models: they are refused outside OpenCode |
+| tiny | `opencode-go/beam-free:low` | Titles and `/memory`; free, OpenAI-compatible, supports thinking levels low+ |
 | task | `opencode-go/kimi-k2.7-code:off` | Exported task definitions |
 | advisor | `opencode-go/glm-5.3:high` | Different family from the Kimi conversation roles |
 | vision | `opencode-go/kimi-k2.7-code:off` | GLM-5.3 is text-only |
