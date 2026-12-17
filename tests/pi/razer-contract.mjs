@@ -25,11 +25,11 @@ const expectedRoles = {
   default: 'opencode-go/deepseek-v4.1-flash:low', plan: 'opencode-go/kimi-k3.1-pro:high', slow: 'opencode-go/kimi-k3.1-pro:max',
   smol: 'opencode-go/deepseek-v4.1-flash:low', commit: '@smol', widget: '@smol',
   tiny: 'opencode-go/hy4-flash:off', memory: '@tiny',
-  task: 'opencode-go/deepseek-v4.1-flash:low', advisor: 'opencode-go/step-5:high', vision: 'opencode-go/deepseek-v4.1-flash:high',
+  task: 'opencode-go/deepseek-v4.1-flash:low', advisor: 'opencode-go/glm-5.3:high', vision: 'opencode-go/deepseek-v4.1-flash:high',
 };
 const expectedAgents = {
   build: 'opencode-go/deepseek-v4.1-flash:high', plan: '@plan', scout: 'opencode-go/deepseek-v4.1-flash:low',
-  explore: 'opencode-go/mimo-v2.6-flash:off', title: '@tiny', reviewer: 'opencode-go/step-5:high',
+  explore: 'opencode-go/mimo-v2.6-flash:off', title: '@tiny', reviewer: 'opencode-go/glm-5.3:high',
 };
 assert.deepEqual(f.roles, expectedRoles);
 assert.deepEqual(f.taskAgents, expectedAgents);
@@ -85,12 +85,12 @@ assert.ok(verify('vision', f.roles.vision).input.includes('image'), 'the vision 
 const glmFlash = ['opencode-go/glm-5.3-flash:low'], mimo = ['opencode-go/mimo-v2.6-flash:off'];
 assert.equal(f.modelFallback, true, 'Razer must fall back when a model is rate limited, exhausted or overloaded');
 assert.deepEqual(f.fallbackChains, {
-  default: ['opencode-go/step-5:low', 'opencode-go/glm-5.3:low'],
-  plan: ['opencode-go/step-5:high', 'opencode-go/deepseek-v4.1-flash:high'],
-  slow: ['opencode-go/step-5:max', 'opencode-go/deepseek-v4.1-flash:max'],
-  advisor: ['opencode-go/kimi-k3.1-pro:high', 'opencode-go/glm-5.3:high'],
+  default: ['opencode-go/glm-5.3:low', 'opencode-go/kimi-k3.1-pro:low'],
+  plan: ['opencode-go/glm-5.3:high', 'opencode-go/deepseek-v4.1-flash:high'],
+  slow: ['opencode-go/glm-5.3:max', 'opencode-go/deepseek-v4.1-flash:max'],
+  advisor: ['opencode-go/kimi-k3.1-pro:high', 'opencode-go/deepseek-v4.1-flash:high'],
   smol: glmFlash, commit: glmFlash, widget: glmFlash, tiny: mimo, memory: mimo,
-  vision: ['opencode-go/step-5:low', 'opencode-go/kimi-k3.1-pro:low'],
+  vision: ['opencode-go/kimi-k3.1-pro:low', 'opencode-go/glm-5.3-flash:low'],
 });
 for (const [key, chain] of Object.entries(f.fallbackChains)) {
   assert.ok(key === 'default' || key in f.roles, `fallback chain ${key} is not a role`);
@@ -107,7 +107,7 @@ assert.match(f.agents.plan, /model: opencode-go\/kimi-k3\.1-pro\nthinking: high/
 assert.match(f.agents.scout, /model: opencode-go\/deepseek-v4\.1-flash\nthinking: low/);
 assert.match(f.agents.explore, /model: opencode-go\/mimo-v2\.6-flash\nthinking: off/);
 assert.match(f.agents.title, /model: opencode-go\/hy4-flash\nthinking: off/);
-assert.match(f.agents.reviewer, /model: opencode-go\/step-5\nthinking: high/);
+assert.match(f.agents.reviewer, /model: opencode-go\/glm-5\.3\nthinking: high/);
 
 // Every configured selector must be a paid Go model: no Zen (`opencode/...`), `-free`, or `-contributor` models.
 const selectors = [...Object.values(f.roles), ...Object.values(f.taskAgents), ...Object.values(f.fallbackChains).flat()];

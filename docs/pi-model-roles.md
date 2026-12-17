@@ -33,8 +33,7 @@ Razer has no LLM Platform, so `users/adriel/default.nix` sets every role and the
 `reviewer` agents on Pi's built-in `opencode-go` provider using paid, ZDR models only (`-free` and `-contributor`
 models are excluded). Provider IDs are Pi's, not OpenCode's `#variant` syntax. Pi's catalog marks `null` for thinking
 levels a model does not accept, so selectors use only accepted levels: `low`, `high` and `max` for DeepSeek V4.1
-Flash, Kimi K3.1 Pro, GLM-5.3 and GLM-5.3-Flash; `low`/`medium`/`high`/`xhigh`/`max` for Step 5; `off`/`high` for
-Hy4-Flash; and `:off` for MiMo V2.6 Flash, which has no variants. Paid Go models share one allowance pool (5-hour =
+Flash, Kimi K3.1 Pro, GLM-5.3 and GLM-5.3-Flash; `off`/`high` for Hy4-Flash; and `:off` for MiMo V2.6 Flash, which has no variants. Paid Go models share one allowance pool (5-hour =
 20%, weekly = 50% of monthly), weighted by `list cost / monthly divisor`, so everyday turns use `deepseek-v4.1-flash`
 (serving the Dec 14 `1214` checkpoint; 2× peak Mon–Fri 01:00–04:00 & 06:00–10:00 UTC) while `kimi-k3.1-pro` stays
 reserved for `plan` and `slow`.
@@ -47,11 +46,11 @@ reserved for `plan` and `slow`.
 | smol | `opencode-go/deepseek-v4.1-flash:low` | commit and widget follow it |
 | tiny | `opencode-go/hy4-flash:off` | Titles and `/memory`; paid, ZDR, no thinking latency |
 | task | `opencode-go/deepseek-v4.1-flash:low` | Exported task definitions |
-| advisor | `opencode-go/step-5:high` | Third family independent of both DeepSeek and Kimi |
+| advisor | `opencode-go/glm-5.3:high` | Third family independent of both DeepSeek and Kimi ($200 divisor) |
 | vision | `opencode-go/deepseek-v4.1-flash:high` | Image-capable; keeps image turns off Kimi |
 
 Agents: `build` = `opencode-go/deepseek-v4.1-flash:high`, `plan` = `@plan`, `scout` = `opencode-go/deepseek-v4.1-flash:low`,
-`explore` = `opencode-go/mimo-v2.6-flash:off`, `reviewer` = `opencode-go/step-5:high`, `title` = `@tiny`.
+`explore` = `opencode-go/mimo-v2.6-flash:off`, `reviewer` = `opencode-go/glm-5.3:high`, `title` = `@tiny`.
 
 Razer enables `modelFallback` for upstream 5xx, per-model overload, rate limits and context overflow (not to bypass
 the shared Go allowance pool). A chain is looked up by the failed model, then `provider/*`, then the active role,
@@ -59,13 +58,13 @@ then `default`; these are keyed by role. Agents never fall back.
 
 | Role | Fallback |
 |---|---|
-| default (also task) | `opencode-go/step-5:low`, `opencode-go/glm-5.3:low` |
-| plan | `opencode-go/step-5:high`, `opencode-go/deepseek-v4.1-flash:high` |
-| slow | `opencode-go/step-5:max`, `opencode-go/deepseek-v4.1-flash:max` |
-| advisor | `opencode-go/kimi-k3.1-pro:high`, `opencode-go/glm-5.3:high` |
+| default (also task) | `opencode-go/glm-5.3:low`, `opencode-go/kimi-k3.1-pro:low` |
+| plan | `opencode-go/glm-5.3:high`, `opencode-go/deepseek-v4.1-flash:high` |
+| slow | `opencode-go/glm-5.3:max`, `opencode-go/deepseek-v4.1-flash:max` |
+| advisor | `opencode-go/kimi-k3.1-pro:high`, `opencode-go/deepseek-v4.1-flash:high` |
 | smol, commit, widget | `opencode-go/glm-5.3-flash:low` |
 | tiny, memory | `opencode-go/mimo-v2.6-flash:off` |
-| vision | `opencode-go/step-5:low`, `opencode-go/kimi-k3.1-pro:low` (both image-capable) |
+| vision | `opencode-go/kimi-k3.1-pro:low`, `opencode-go/glm-5.3-flash:low` (both image-capable) |
 
 | Role | Default selector | Actual consumer |
 |---|---|---|

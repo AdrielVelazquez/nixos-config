@@ -139,8 +139,9 @@ in
   # note DeepSeek V4.1 Flash's Go ZDR renews monthly (valid through 2026-12-31, see TODO.md) and carries a 2x
   # peak multiplier Mon-Fri 01:00-04:00 & 06:00-10:00 UTC (Sun-Thu 8-11 PM EST, Mon-Fri 1-5 AM EST).
   # Accepted thinking levels: DeepSeek V4.1 Flash, Kimi K3.1 Pro, GLM-5.3 and GLM-5.3-Flash take
-  # low/high/max; Step 5 takes low/medium/high/xhigh/max; Hy4-Flash takes off/high; MiMo V2.6 Flash has no
-  # variants. The `pi-razer` check verifies every selector against Pi's catalog.
+  # low/high/max; Hy4-Flash takes off/high; MiMo V2.6 Flash has no variants. Step 5 is omitted because its
+  # $60 Go divisor is a limited-time promo (normally $15). The `pi-razer` check verifies every selector
+  # against Pi's catalog.
   local.pi.modelRoles = {
     enable = true;
     roles = {
@@ -156,7 +157,7 @@ in
       memory = "@tiny";
       task = "opencode-go/deepseek-v4.1-flash:low";
       # A third model family independent of both DeepSeek (default/build) and Kimi (plan/slow).
-      advisor = "opencode-go/step-5:high";
+      advisor = "opencode-go/glm-5.3:high";
       # DeepSeek V4.1 Flash accepts images and keeps image turns off Kimi's allowance share.
       vision = "opencode-go/deepseek-v4.1-flash:high";
     };
@@ -164,7 +165,7 @@ in
       build = "opencode-go/deepseek-v4.1-flash:high";
       scout = "opencode-go/deepseek-v4.1-flash:low";
       explore = "opencode-go/mimo-v2.6-flash:off";
-      reviewer = "opencode-go/step-5:high";
+      reviewer = "opencode-go/glm-5.3:high";
     };
     # Paid OpenCode Go models share one allowance pool (5-hour = 20%, weekly = 50% of monthly); each model's
     # console dollar figure is the divisor that weights its share (list cost / figure). These paid->paid
@@ -179,30 +180,30 @@ in
       in
       {
         default = [
-          "opencode-go/step-5:low"
           "opencode-go/glm-5.3:low"
+          "opencode-go/kimi-k3.1-pro:low"
         ];
         plan = [
-          "opencode-go/step-5:high"
+          "opencode-go/glm-5.3:high"
           "opencode-go/deepseek-v4.1-flash:high"
         ];
         slow = [
-          "opencode-go/step-5:max"
+          "opencode-go/glm-5.3:max"
           "opencode-go/deepseek-v4.1-flash:max"
         ];
         advisor = [
           "opencode-go/kimi-k3.1-pro:high"
-          "opencode-go/glm-5.3:high"
+          "opencode-go/deepseek-v4.1-flash:high"
         ];
         smol = glmFlash;
         commit = glmFlash;
         widget = glmFlash;
         tiny = mimo;
         memory = mimo;
-        # Both Step 5 and Kimi K3.1 Pro accept images (GLM-5.3 is text-only).
+        # Both Kimi K3.1 Pro and GLM-5.3-Flash accept images (GLM-5.3 is text-only).
         vision = [
-          "opencode-go/step-5:low"
           "opencode-go/kimi-k3.1-pro:low"
+          "opencode-go/glm-5.3-flash:low"
         ];
       };
   };

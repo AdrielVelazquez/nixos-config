@@ -349,23 +349,23 @@ models are refused for any client but OpenCode, and Go is the plan in use. Its r
 |---|---|---|
 | default, task | `opencode-go/deepseek-v4.1-flash:low` | Serves the Dec 14 `1214` checkpoint; fast, image-capable, lowest shared-pool burn per coding task ($100 divisor; 2× peak Mon–Fri 01:00–04:00 & 06:00–10:00 UTC). |
 | plan, slow | `opencode-go/kimi-k3.1-pro:high` / `:max` | Strongest terminal/planning model on Go ($60 divisor), reserved for planning and `/slow` rather than everyday turns. |
-| advisor | `opencode-go/step-5:high` | Third family independent of both DeepSeek and Kimi ($60 divisor, concise, ZDR). |
+| advisor | `opencode-go/glm-5.3:high` | Third family independent of both DeepSeek and Kimi ($200 divisor, ZDR). |
 | vision | `opencode-go/deepseek-v4.1-flash:high` | Image-capable with deeper reasoning; keeps image turns off Kimi. |
 | smol (commit, widget follow) | `opencode-go/deepseek-v4.1-flash:low` | Fast, image-capable, cheaper than `glm-5.3-flash` on the shared Go pool. |
 | tiny (memory follows) | `opencode-go/hy4-flash:off` | Paid, ZDR, supports `:off` with minimal shared-pool burn ($100 divisor); replaced rotating non-ZDR `subq-savant-1.4-free`. |
 
 Subagents: `build` is DeepSeek V4.1 Flash/high, `plan` follows the `plan` role, `scout` is DeepSeek V4.1 Flash/low, `reviewer`
-is Step 5/high, and `explore` uses MiMo V2.6 Flash/off (`title` follows `@tiny`). `checks.pi-razer` resolves every selector against Pi's own
+is GLM-5.3/high, and `explore` uses MiMo V2.6 Flash/off (`title` follows `@tiny`). `checks.pi-razer` resolves every selector against Pi's own
 model catalog (model exists, thinking level accepted, vision role takes images, declared upstream
 equals the catalog base URL) and refuses any `llm-platform`, `-free`, or `-contributor` text in the generated configuration.
 
 **Fallbacks.** `modelFallback` is on, with a chain per role in `users/adriel/default.nix`. Paid Go models share one
 allowance pool (5-hour = 20%, weekly = 50% of monthly), where each model's console dollar figure weights its share
 (`list cost / figure`). Paid-to-paid fallback chains cover upstream 5xx, per-model overload, rate limits and context
-overflow rather than bypassing the shared Go quota: `default` moves to `step-5:low` then `glm-5.3:low`; `plan` and
-`slow` move to `step-5:high`/`:max` then `deepseek-v4.1-flash:high`/`:max`; `advisor` moves to `kimi-k3.1-pro:high`
-then `glm-5.3:high`; `smol`, `commit` and `widget` move to `glm-5.3-flash:low`; `tiny` and `memory` move to
-`mimo-v2.6-flash:off`; and `vision` moves to `step-5:low` then `kimi-k3.1-pro:low` (both image-capable; `glm-5.3` is
+overflow rather than bypassing the shared Go quota: `default` moves to `glm-5.3:low` then `kimi-k3.1-pro:low`; `plan` and
+`slow` move to `glm-5.3:high`/`:max` then `deepseek-v4.1-flash:high`/`:max`; `advisor` moves to `kimi-k3.1-pro:high`
+then `deepseek-v4.1-flash:high`; `smol`, `commit` and `widget` move to `glm-5.3-flash:low`; `tiny` and `memory` move to
+`mimo-v2.6-flash:off`; and `vision` moves to `kimi-k3.1-pro:low` then `glm-5.3-flash:low` (both image-capable; `glm-5.3` is
 text-only). Pi applies a 60 s cooldown for the failed model and never falls back on authentication errors. Agents (`build`,
 `scout`, `explore`, `reviewer`, `title`) are fixed at build time and never fall back. `checks.pi-razer` requires every
 candidate to exist in the catalog, accept its thinking level, use a live-verified Headroom-routed API and, for `vision`,
