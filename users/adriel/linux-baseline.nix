@@ -20,6 +20,7 @@
   local.tuios.integrations.antigravity.enable = true;
   local.starship.enable = true;
   local.neovim.enable = true;
+  local.lig.enable = true;
   local.opencode.enable = lib.mkDefault true;
   local.opencode.routing.enable = lib.mkDefault true;
   local.openspec.enable = lib.mkDefault true;

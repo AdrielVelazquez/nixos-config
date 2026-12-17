@@ -13,6 +13,7 @@
     ./headroom.nix
     ./keep-awake.nix
     ./kitty.nix
+    ./lig.nix
     ./neovim.nix
     ./niri
     ./nixpkgs-review.nix

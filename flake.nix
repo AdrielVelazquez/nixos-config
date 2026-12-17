@@ -25,9 +25,9 @@
       flake = false;
     };
 
-    # Lantern cursor shader for kitty. Local path until the repo is pushed: see TODO.md.
+    # Lantern cursor shader for kitty.
     kitty-lantern-cursor = {
-      url = "path:/home/adriel/src/kitty-lantern-cursor";
+      url = "git+ssh://git@github.com/AdrielVelazquez/kitty-lantern-cursor.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -183,14 +183,6 @@
             inputs.sops-nix.homeManagerModules.sops
             redditOverlayModule
             ./users/adriel-cachyos
-            inputs.lig.homeModules.default
-            {
-              programs.lig = {
-                enable = true;
-                enableZshIntegration = true;
-                settings.behavior.history = false; # leave Ctrl+R to fzf
-              };
-            }
           ];
         };
       };

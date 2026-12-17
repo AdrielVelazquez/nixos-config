@@ -376,14 +376,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796745635,
-        "narHash": "sha256-fVB7tz5d70NV6t4cpz+xRXhpp6j2NvWnChFyivFomB4=",
-        "path": "/home/adriel/src/kitty-lantern-cursor",
-        "type": "path"
+        "lastModified": 1796746423,
+        "narHash": "sha256-XEEArq1Tkk/6xCwPWcyIcArGcJjTzxGGZRnZprqH1sU=",
+        "ref": "refs/heads/main",
+        "rev": "9fa455a81296a3e62c9cf715919b234072797566",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@github.com/AdrielVelazquez/kitty-lantern-cursor.git"
       },
       "original": {
-        "path": "/home/adriel/src/kitty-lantern-cursor",
-        "type": "path"
+        "type": "git",
+        "url": "ssh://git@github.com/AdrielVelazquez/kitty-lantern-cursor.git"
       }
     },
     "lig": {
