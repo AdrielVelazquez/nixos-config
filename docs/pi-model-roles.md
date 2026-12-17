@@ -29,39 +29,43 @@ Selector thinking suffixes win over the global `defaultThinkingLevel`.
 
 ## Razer
 
-Razer has no LLM Platform, so `users/adriel/default.nix` sets every role and the `build`, `scout` and `explore` agents
-on Pi's built-in `opencode-go` provider. Provider IDs are Pi's, not OpenCode's `#variant` syntax. Pi's catalog marks
-`null` for thinking levels a model does not accept, so selectors use only accepted levels: `low`, `high` and `max` for
-Kimi K3.1 Pro and GLM-5.3-Flash, `low`/`high`/`max` for SubQ Savant 1.4 Free, and no suffix for the
-MiMo V2.6 models, which have no variants. Kimi K2.7 Code, GLM-5.2 and Beam Free left the Go plan in December 2026
-(live 400: "isn't included in OpenCode Go"). Qwen4 Max also left the roles: it burned its $15 Go cap in one
-planning session, so the strong roles use Kimi K3.1 Pro instead. The selector set below was verified live on 2026-12-16.
+Razer has no LLM Platform, so `users/adriel/default.nix` sets every role and the `build`, `scout`, `explore` and
+`reviewer` agents on Pi's built-in `opencode-go` provider using paid, ZDR models only (`-free` and `-contributor`
+models are excluded). Provider IDs are Pi's, not OpenCode's `#variant` syntax. Pi's catalog marks `null` for thinking
+levels a model does not accept, so selectors use only accepted levels: `low`, `high` and `max` for DeepSeek V4.1
+Flash, Kimi K3.1 Pro, GLM-5.3 and GLM-5.3-Flash; `low`/`medium`/`high`/`xhigh`/`max` for Step 5; `off`/`high` for
+Hy4-Flash; and `:off` for MiMo V2.6 Flash, which has no variants. Paid Go models share one allowance pool (5-hour =
+20%, weekly = 50% of monthly), weighted by `list cost / monthly divisor`, so everyday turns use `deepseek-v4.1-flash`
+(serving the Dec 14 `1214` checkpoint; 2× peak Mon–Fri 01:00–04:00 & 06:00–10:00 UTC) while `kimi-k3.1-pro` stays
+reserved for `plan` and `slow`.
 
 | Role | Razer selector | Note |
 |---|---|---|
-| default | `opencode-go/kimi-k3.1-pro:low` | Conversation, `/build` |
+| default | `opencode-go/deepseek-v4.1-flash:low` | Conversation, `/build`; fast, vision-capable |
 | plan | `opencode-go/kimi-k3.1-pro:high` | `/plan` |
 | slow | `opencode-go/kimi-k3.1-pro:max` | `/slow`, `ultrathink`; Kimi's max effort |
-| smol | `opencode-go/glm-5.3-flash:low` | commit and widget follow it |
-| tiny | `opencode-go/subq-savant-1.4-free:low` | Titles and `/memory`; free for a limited time (TODO.md), responses API |
-| task | `opencode-go/kimi-k3.1-pro:low` | Exported task definitions |
-| advisor | `opencode-go/glm-5.3:high` | Different family from the Kimi conversation roles |
-| vision | `opencode-go/kimi-k3.1-pro:low` | Kimi accepts images |
+| smol | `opencode-go/deepseek-v4.1-flash:low` | commit and widget follow it |
+| tiny | `opencode-go/hy4-flash:off` | Titles and `/memory`; paid, ZDR, no thinking latency |
+| task | `opencode-go/deepseek-v4.1-flash:low` | Exported task definitions |
+| advisor | `opencode-go/step-5:high` | Third family independent of both DeepSeek and Kimi |
+| vision | `opencode-go/deepseek-v4.1-flash:high` | Image-capable; keeps image turns off Kimi |
 
-Agents: `build` = Kimi, `plan` = `@plan`, `scout` = `opencode-go/glm-5.3-flash:low`,
-`explore` = `opencode-go/mimo-v2.6-flash:off`, `title` = `@tiny`.
+Agents: `build` = `opencode-go/deepseek-v4.1-flash:high`, `plan` = `@plan`, `scout` = `opencode-go/deepseek-v4.1-flash:low`,
+`explore` = `opencode-go/mimo-v2.6-flash:off`, `reviewer` = `opencode-go/step-5:high`, `title` = `@tiny`.
 
-Razer enables `modelFallback`. A chain is looked up by the failed model, then `provider/*`, then the active role,
+Razer enables `modelFallback` for upstream 5xx, per-model overload, rate limits and context overflow (not to bypass
+the shared Go allowance pool). A chain is looked up by the failed model, then `provider/*`, then the active role,
 then `default`; these are keyed by role. Agents never fall back.
 
 | Role | Fallback |
 |---|---|
-| default (also task) | `opencode-go/mimo-v2.6-pro` |
-| plan, advisor | `opencode-go/mimo-v2.6-pro` |
-| slow | `opencode-go/mimo-v2.6-pro` |
-| smol, commit, widget | `opencode-go/mimo-v2.6-flash:off` |
-| tiny, memory | `opencode-go/glm-5.3-flash:low` |
-| vision | `opencode-go/glm-5.3-flash:low` (image-capable, cheaper hop) |
+| default (also task) | `opencode-go/step-5:low`, `opencode-go/glm-5.3:low` |
+| plan | `opencode-go/step-5:high`, `opencode-go/deepseek-v4.1-flash:high` |
+| slow | `opencode-go/step-5:max`, `opencode-go/deepseek-v4.1-flash:max` |
+| advisor | `opencode-go/kimi-k3.1-pro:high`, `opencode-go/glm-5.3:high` |
+| smol, commit, widget | `opencode-go/glm-5.3-flash:low` |
+| tiny, memory | `opencode-go/mimo-v2.6-flash:off` |
+| vision | `opencode-go/step-5:low`, `opencode-go/kimi-k3.1-pro:low` (both image-capable) |
 
 | Role | Default selector | Actual consumer |
 |---|---|---|

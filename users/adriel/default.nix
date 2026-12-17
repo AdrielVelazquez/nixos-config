@@ -132,60 +132,78 @@ in
 
   # Pi uses OpenCode Go only. Its sign-in comes from the SOPS secret `opencodego_api_key` (see local.pi.apiKeys
   # below); `/login` still works as a fallback. OpenCode Zen is not configured: its free models are refused for
-  # any client but OpenCode ("free tier can only be used from within opencode"). Go's own free models are a
-  # separate case: subq-savant-1.4-free answers from Pi (verified live 2026-12-16), while beam-contributor and
-  # iceman-contributor-free are refused by the workspace privacy setting (training endpoints off). Kimi K2.7
-  # Code, GLM-5.2 and Beam Free left the Go plan in December 2026 and return 400; their replacements below were
-  # each verified live. GLM-5.3-Flash and Kimi K3.1 Pro accept low/high/max; MiMo V2.6 has no variants.
-  # The `pi-razer` check verifies every selector against Pi's catalog.
+  # any client but OpenCode ("free tier can only be used from within opencode"). Go's own `-free` and
+  # `-contributor` models are also left out: `beam-contributor` and `iceman-contributor-free` are refused by
+  # the workspace privacy setting (training endpoints off), and `subq-savant-1.4-free` is limited-time and
+  # non-ZDR (retained for misuse review). Every selector below is a paid, ZDR Go model (`openai-completions`);
+  # note DeepSeek V4.1 Flash's Go ZDR renews monthly (valid through 2026-12-31, see TODO.md) and carries a 2x
+  # peak multiplier Mon-Fri 01:00-04:00 & 06:00-10:00 UTC (Sun-Thu 8-11 PM EST, Mon-Fri 1-5 AM EST).
+  # Accepted thinking levels: DeepSeek V4.1 Flash, Kimi K3.1 Pro, GLM-5.3 and GLM-5.3-Flash take
+  # low/high/max; Step 5 takes low/medium/high/xhigh/max; Hy4-Flash takes off/high; MiMo V2.6 Flash has no
+  # variants. The `pi-razer` check verifies every selector against Pi's catalog.
   local.pi.modelRoles = {
     enable = true;
     roles = {
-      default = "opencode-go/kimi-k3.1-pro:low";
-      # Kimi K3.1 Pro for the strong roles: Qwen4 Max burned through its $15 Go cap in one
-      # planning session, and plan/slow no longer need a second family. Kimi takes :max.
+      default = "opencode-go/deepseek-v4.1-flash:low";
+      # Kimi K3.1 Pro stays reserved for the strong roles (best Terminal-Bench 4.1 on Go; high
+      # shared-pool burn per turn, so everyday traffic runs on DeepSeek V4.1 Flash instead).
       plan = "opencode-go/kimi-k3.1-pro:high";
       slow = "opencode-go/kimi-k3.1-pro:max";
-      smol = "opencode-go/glm-5.3-flash:low";
+      smol = "opencode-go/deepseek-v4.1-flash:low";
       commit = "@smol";
       widget = "@smol";
-      # Free for a limited time (see TODO.md); the flash fallback covers its retirement.
-      tiny = "opencode-go/subq-savant-1.4-free:low";
+      tiny = "opencode-go/hy4-flash:off";
       memory = "@tiny";
-      task = "opencode-go/kimi-k3.1-pro:low";
-      # A second model family from the default gives /advisor an independent review.
-      advisor = "opencode-go/glm-5.3:high";
-      # Kimi accepts images.
-      vision = "opencode-go/kimi-k3.1-pro:low";
+      task = "opencode-go/deepseek-v4.1-flash:low";
+      # A third model family independent of both DeepSeek (default/build) and Kimi (plan/slow).
+      advisor = "opencode-go/step-5:high";
+      # DeepSeek V4.1 Flash accepts images and keeps image turns off Kimi's allowance share.
+      vision = "opencode-go/deepseek-v4.1-flash:high";
     };
     taskAgents = {
-      build = "opencode-go/kimi-k3.1-pro:low";
-      scout = "opencode-go/glm-5.3-flash:low";
+      build = "opencode-go/deepseek-v4.1-flash:high";
+      scout = "opencode-go/deepseek-v4.1-flash:low";
       explore = "opencode-go/mimo-v2.6-flash:off";
-      reviewer = "opencode-go/glm-5.3:high";
+      reviewer = "opencode-go/step-5:high";
     };
-    # Go limits are a dollar cap per model, so each role has a model with its own cap to move to.
-    # Pi falls back on rate limits, quota, overload and context overflow, never on authentication
-    # errors, and agents (build, scout, explore, title) are fixed and never fall back.
+    # Paid OpenCode Go models share one allowance pool (5-hour = 20%, weekly = 50% of monthly); each model's
+    # console dollar figure is the divisor that weights its share (list cost / figure). These paid->paid
+    # fallback chains handle upstream 5xx, per-model overload, rate limits and context overflow rather than
+    # bypassing the shared Go quota (never auth errors). Agents (build, scout, explore, reviewer, title) are
+    # fixed at build time and never fall back.
     modelFallback = true;
     fallbackChains =
       let
-        mimoPro = "opencode-go/mimo-v2.6-pro";
-        flash = [ "opencode-go/glm-5.3-flash:low" ];
+        glmFlash = [ "opencode-go/glm-5.3-flash:low" ];
         mimo = [ "opencode-go/mimo-v2.6-flash:off" ];
       in
       {
-        default = [ mimoPro ];
-        plan = [ mimoPro ];
-        slow = [ mimoPro ];
-        advisor = [ mimoPro ];
-        smol = mimo;
-        commit = mimo;
-        widget = mimo;
-        tiny = flash;
-        memory = flash;
-        # GLM-5.3-Flash takes images; MiMo V2.6 Pro does too, but flash is the cheaper hop.
-        vision = flash;
+        default = [
+          "opencode-go/step-5:low"
+          "opencode-go/glm-5.3:low"
+        ];
+        plan = [
+          "opencode-go/step-5:high"
+          "opencode-go/deepseek-v4.1-flash:high"
+        ];
+        slow = [
+          "opencode-go/step-5:max"
+          "opencode-go/deepseek-v4.1-flash:max"
+        ];
+        advisor = [
+          "opencode-go/kimi-k3.1-pro:high"
+          "opencode-go/glm-5.3:high"
+        ];
+        smol = glmFlash;
+        commit = glmFlash;
+        widget = glmFlash;
+        tiny = mimo;
+        memory = mimo;
+        # Both Step 5 and Kimi K3.1 Pro accept images (GLM-5.3 is text-only).
+        vision = [
+          "opencode-go/step-5:low"
+          "opencode-go/kimi-k3.1-pro:low"
+        ];
       };
   };
   # Headroom routes this built-in provider through the session's proxy.
