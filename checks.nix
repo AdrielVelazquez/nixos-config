@@ -50,6 +50,7 @@ let
   razerSysctl = razerSystem.boot.kernel.sysctl;
   razerHome = razerSystem.home-manager.users.adriel;
   razerHomeFiles = homeFilesByTarget razerHome;
+  frameworkWorkHome = nixosConfigurations.framework-work.config.home-manager.users.adriel;
   niriUpstream = lib.attrByPath [ "packages" system "niri" ] null inputs.niri;
   nativeNiri = home: lib.attrByPath [ "wayland" "windowManager" "niri" ] { } home;
   razerNativeNiri = nativeNiri razerHome;
@@ -77,6 +78,31 @@ let
     lib.all (name: !(builtins.hasAttr name homeConfig.home.sessionVariables)) (
       builtins.attrNames integratedGpuEnv
     );
+
+  expectedZenEssentials = {
+    "Google Gemini" = {
+      url = "https://gemini.google.com/";
+      position = 101;
+      isEssential = true;
+    };
+    "GitHub" = {
+      url = "https://github.com/";
+      position = 102;
+      isEssential = true;
+    };
+    "Google Messages" = {
+      url = "https://messages.google.com/web/conversations";
+      position = 103;
+      isEssential = true;
+    };
+  };
+  hasZenEssentialsContract =
+    home:
+    let
+      profile = home.programs.zen-browser.profiles.default;
+      essentials = lib.mapAttrs (_: pin: { inherit (pin) url position isEssential; }) profile.pins;
+    in
+    profile.pinsForce && profile.pinsForceAction == "demote" && essentials == expectedZenEssentials;
   packagesNamed =
     pname: packages: builtins.filter (package: (package.pname or null) == pname) packages;
   learningSkillNames = [
@@ -840,6 +866,14 @@ let
           {
             assertion = razerHome.programs.zen-browser.env == integratedGpuEnv;
             message = "Razer Zen must receive the exact integrated-GPU launcher environment";
+          }
+          {
+            assertion = lib.all hasZenEssentialsContract [
+              frameworkHome
+              frameworkWorkHome
+              razerHome
+            ];
+            message = "All Zen profiles must declare exactly Gemini, GitHub, and Google Messages as ordered Essentials and demote undeclared pins";
           }
           {
             assertion = hasNoIntegratedGpuSessionVariables razerHome;

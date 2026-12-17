@@ -163,6 +163,26 @@ in
         isDefault = true;
         path = "default"; # Pin profile directory to prevent resets on flake updates
 
+        pinsForce = true;
+        pinsForceAction = "demote";
+        pins = {
+          "Google Gemini" = {
+            url = "https://gemini.google.com/";
+            position = 101;
+            isEssential = true;
+          };
+          "GitHub" = {
+            url = "https://github.com/";
+            position = 102;
+            isEssential = true;
+          };
+          "Google Messages" = {
+            url = "https://messages.google.com/web/conversations";
+            position = 103;
+            isEssential = true;
+          };
+        };
+
         settings = lib.mkMerge [
           # Hardware acceleration settings
           (lib.mkIf cfg.enableVaapi {
