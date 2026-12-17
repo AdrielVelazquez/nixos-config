@@ -293,6 +293,7 @@ export function createModelRoles(pi: ExtensionAPI, options: Config = {}) {
       ctx.ui.setStatus("model-role-consumer", `${role} → ${modelKey(model)} • ${route.thinkingLevel}`);
       const result = await ctx.modelRegistry.streamSimple(model, { systemPrompt: instruction,
         messages: [{ role: "user", content: prompt, timestamp: Date.now() }] }, {
+          sessionId: ctx.sessionManager.getSessionId(),
           signal: titleController.signal, maxTokens: role === "tiny" ? 64 : 2048,
           reasoning: route.thinkingLevel === "off" ? undefined : route.thinkingLevel,
         }).result();

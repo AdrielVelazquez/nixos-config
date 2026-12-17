@@ -241,3 +241,11 @@ test('/retitle regenerates from the whole conversation even after a /name rename
   assert.match(f.calls[0].context.messages[0].content, /Fix login[\s\S]*Stripe/);
   assert.deepEqual(f.entries.filter(e => e.customType === 'model-roles-title').map(e => e.data.stage), ['manual']);
 });
+test('/retitle forwards the session ID for OpenCode session headers', async () => {
+  const f = fixture({ autoTitle: true });
+  f.entries.push({ type: 'message', message: { role: 'user', content: 'Fix login' } });
+  await f.handlers.get('session_start')({}, f.ctx);
+  await f.commands.get('retitle').handler('', f.ctx);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].options.sessionId, 'parent');
+});
