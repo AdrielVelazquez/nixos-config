@@ -627,6 +627,7 @@ let
               builtins.pathExists "${inputs.superpowers}/index.js"
               && hasPinnedOpenCodeSkills razerHome
               && frameworkHome.local.pi.workflow.enable
+              && builtins.elem "${inputs.superpowers}" frameworkHome.programs.pi-coding-agent.settings.packages
               && lib.all (
                 name:
                 builtins.elem "${inputs.compound-engineering}/skills/${name}" frameworkHome.programs.pi-coding-agent.settings.skills

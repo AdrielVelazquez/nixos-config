@@ -12,7 +12,8 @@ let
     export OPENSPEC_TELEMETRY=0
     export CI=true
     mkdir -p "$HOME"
-    ${lib.getExe pkgs.openspec} init "$TMPDIR/client" --tools pi --profile core --force --no-animation
+    # --scope project keeps skills under the target dir; the v2 default writes them to $HOME.
+    ${lib.getExe pkgs.openspec} init "$TMPDIR/client" --tools pi --profile core --scope project --force --no-animation
     mkdir -p "$out"
     cp -R "$TMPDIR/client/.agents/skills" "$out/skills"
   '';

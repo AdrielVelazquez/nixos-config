@@ -10,7 +10,7 @@
     piLib.mkFeatureEnable "Pi Superpowers and durable project-learning skills";
   config = lib.mkIf (config.local.pi.enable && config.local.pi.workflow.enable) {
     local.pi.extraSettings = {
-      extensions = [ "${inputs.superpowers}/.pi/extensions/superpowers.ts" ];
+      packages = [ "${inputs.superpowers}" ];
       skills = [
         "${inputs.compound-engineering}/skills/ce-compound"
         "${inputs.compound-engineering}/skills/ce-compound-refresh"
