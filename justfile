@@ -283,3 +283,8 @@ eval attr:
 # REPL with flake loaded
 repl:
     nix repl .
+
+# Stop the shared Headroom proxy for Pi; the next Pi session starts a fresh one.
+# Refuses while Pi sessions use it. Pass `--force` to stop anyway, `--dry-run` to preview.
+headroom-pi-restart *args:
+    python3 scripts/headroom-pi-restart.py {{args}}

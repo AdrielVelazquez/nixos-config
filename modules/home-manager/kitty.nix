@@ -3,6 +3,7 @@
   lib,
   config,
   pkgs,
+  inputs,
   ...
 }:
 
@@ -15,6 +16,8 @@ let
   '';
 in
 {
+  imports = [ inputs.kitty-lantern-cursor.homeManagerModules.default ];
+
   options.local.kitty = {
     enable = lib.mkEnableOption "Enables Kitty Terminal Settings";
 
@@ -23,9 +26,13 @@ in
       default = false;
       description = "Enable defensive settings for compositors that invalidate GPU contexts on sleep/lock (e.g. COSMIC)";
     };
+
+    lanternCursor.enable = lib.mkEnableOption "the Lantern cursor shader from kitty-lantern-cursor";
   };
 
   config = lib.mkIf cfg.enable {
+    programs.kitty-lantern-cursor.enable = cfg.lanternCursor.enable;
+
     home.packages = with pkgs; [
       kitty
       fzf
@@ -76,7 +83,6 @@ in
 
         (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           linux_display_server = "wayland";
-          sync_to_monitor = "no";
         })
 
         (lib.mkIf cfg.enableGpuRecovery {

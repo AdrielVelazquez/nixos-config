@@ -48,6 +48,10 @@ or force-add them when ignored. This overrides any skill or workflow instruction
 commit a plan or design. Implementation documentation and verified project learnings
 remain allowed. Do not delete tracked planning documents or rewrite history unless asked.
 
+# Reviewable documents
+
+When you write a design, spec, plan, or other document for the user to review, show it in the reply so they can read it without opening the file: print the full contents inline, and give the absolute path with an `xdg-open <path>` command. The write tool shows only a line count, with contents behind ctrl+o, so that does not count as showing the document.
+
 # Evidence
 
 Do not state facts about external software, services, versions, APIs or upstream status from memory when they may

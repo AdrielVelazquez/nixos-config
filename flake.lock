@@ -218,6 +218,22 @@
         "type": "github"
       }
     },
+    "ghostty-lantern-cursor": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796744379,
+        "narHash": "sha256-utda7Q7EJItPuaOGshKywsH9sxz/gw7si8Jy5uVPSdU=",
+        "owner": "AlexArrufat",
+        "repo": "ghostty-lantern-cursor",
+        "rev": "dbffe2859f4e03c0222b7805773fbc202bf6396b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AlexArrufat",
+        "repo": "ghostty-lantern-cursor",
+        "type": "github"
+      }
+    },
     "git-hooks-nix": {
       "inputs": {
         "flake-compat": [
@@ -351,6 +367,23 @@
         "owner": "nix-community",
         "repo": "home-manager",
         "type": "github"
+      }
+    },
+    "kitty-lantern-cursor": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796745635,
+        "narHash": "sha256-fVB7tz5d70NV6t4cpz+xRXhpp6j2NvWnChFyivFomB4=",
+        "path": "/home/adriel/src/kitty-lantern-cursor",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/adriel/src/kitty-lantern-cursor",
+        "type": "path"
       }
     },
     "lig": {
@@ -650,7 +683,9 @@
       "inputs": {
         "compound-engineering": "compound-engineering",
         "disko": "disko",
+        "ghostty-lantern-cursor": "ghostty-lantern-cursor",
         "home-manager": "home-manager",
+        "kitty-lantern-cursor": "kitty-lantern-cursor",
         "lig": "lig",
         "niri": "niri",
         "nix-system-graphics": "nix-system-graphics",

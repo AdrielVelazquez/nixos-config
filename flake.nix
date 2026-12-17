@@ -19,6 +19,18 @@
 
     tuios.url = "github:Gaurav-Gosain/tuios";
 
+    # Ghostty Lantern cursor shader, pinned by flake.lock. Not a flake.
+    ghostty-lantern-cursor = {
+      url = "github:AlexArrufat/ghostty-lantern-cursor";
+      flake = false;
+    };
+
+    # Lantern cursor shader for kitty. Local path until the repo is pushed: see TODO.md.
+    kitty-lantern-cursor = {
+      url = "path:/home/adriel/src/kitty-lantern-cursor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     lig = {
       url = "github:KevenGoncalves/lig";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -116,7 +128,10 @@
       };
 
       redditOverlayModule = {
-        nixpkgs.overlays = [ inputs.reddit.overlay ];
+        nixpkgs.overlays = [
+          inputs.reddit.overlay
+          (import ./overlays/reddit-private-go-modules.nix { reddit = inputs.reddit; })
+        ];
       };
 
       fleetPackages = import inputs.nixpkgs-fleet {
