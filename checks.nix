@@ -95,6 +95,11 @@ let
       position = 103;
       isEssential = true;
     };
+    "Aster Mail" = {
+      url = "https://app.astermail.org/u/0";
+      position = 104;
+      isEssential = true;
+    };
   };
   hasZenEssentialsContract =
     home:
@@ -873,7 +878,7 @@ let
               frameworkWorkHome
               razerHome
             ];
-            message = "All Zen profiles must declare exactly Gemini, GitHub, and Google Messages as ordered Essentials and demote undeclared pins";
+            message = "All Zen profiles must declare exactly Gemini, GitHub, Google Messages, and Aster Mail as ordered Essentials and demote undeclared pins";
           }
           {
             assertion = hasNoIntegratedGpuSessionVariables razerHome;

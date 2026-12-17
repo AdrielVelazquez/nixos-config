@@ -181,6 +181,11 @@ in
             position = 103;
             isEssential = true;
           };
+          "Aster Mail" = {
+            url = "https://app.astermail.org/u/0";
+            position = 104;
+            isEssential = true;
+          };
         };
 
         settings = lib.mkMerge [
