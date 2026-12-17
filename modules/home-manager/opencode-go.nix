@@ -13,7 +13,7 @@ in
 
     defaultModel = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
-      default = "opencode-go/kimi-k2.7-code";
+      default = "opencode-go/kimi-k3.1-pro";
       description = ''
         Default OpenCode model when the OpenCode Go provider is enabled. Connect the
         console account once with `/connect`; no key is managed here.

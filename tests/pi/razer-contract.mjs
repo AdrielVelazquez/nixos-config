@@ -22,13 +22,13 @@ assert.ok(['headroom', 'headroom-providers'].every(id => f.required.includes(id)
 assert.ok(!f.required.includes('headroom-codex'), 'Razer must not install the Codex routing adapter');
 
 const expectedRoles = {
-  default: 'opencode-go/kimi-k2.7-code:off', plan: 'opencode-go/glm-5.3:high', slow: 'opencode-go/glm-5.3:max',
+  default: 'opencode-go/kimi-k3.1-pro:low', plan: 'opencode-go/kimi-k3.1-pro:high', slow: 'opencode-go/kimi-k3.1-pro:max',
   smol: 'opencode-go/glm-5.3-flash:low', commit: '@smol', widget: '@smol',
-  tiny: 'opencode-go/beam-free:low', memory: '@tiny',
-  task: 'opencode-go/kimi-k2.7-code:off', advisor: 'opencode-go/glm-5.3:high', vision: 'opencode-go/kimi-k2.7-code:off',
+  tiny: 'opencode-go/subq-savant-1.4-free:low', memory: '@tiny',
+  task: 'opencode-go/kimi-k3.1-pro:low', advisor: 'opencode-go/glm-5.3:high', vision: 'opencode-go/kimi-k3.1-pro:low',
 };
 const expectedAgents = {
-  build: 'opencode-go/kimi-k2.7-code:off', plan: '@plan', scout: 'opencode-go/glm-5.3-flash:low',
+  build: 'opencode-go/kimi-k3.1-pro:low', plan: '@plan', scout: 'opencode-go/glm-5.3-flash:low',
   explore: 'opencode-go/mimo-v2.6-flash:off', title: '@tiny', reviewer: 'opencode-go/glm-5.3:high',
 };
 assert.deepEqual(f.roles, expectedRoles);
@@ -56,26 +56,36 @@ function resolve(selector, seen = []) {
   const slash = reference.indexOf('/');
   return { provider: reference.slice(0, slash), id: reference.slice(slash + 1), thinking: level };
 }
+// Live-verified routes through Headroom (proxy log 2026-12-16): openai-completions and openai-responses chat
+// under the openai base, and anthropic-messages under its own base (the extension re-registers those models
+// with the bare proxy). The declared route is the Go origin; the catalog base is a package subpath under it.
+const routedApis = {
+  'openai-completions': 'https://opencode.ai/inference/go/openai/v1',
+  'openai-responses': 'https://opencode.ai/inference/go/openai/v1',
+  'anthropic-messages': 'https://opencode.ai/inference/go/anthropic',
+};
+const goOrigin = f.providers['opencode-go'].replace(/\/v1$/, '');
 function verify(label, selector) {
   const { provider, id, thinking } = resolve(selector);
   assert.ok(f.providers[provider], `${label}: provider ${provider} is not routed through Headroom`);
   const model = catalog(provider)[id];
   assert.ok(model, `${label}: ${provider}/${id} is not in Pi's catalog`);
-  assert.equal(model.baseUrl, f.providers[provider], `${label}: catalog base URL differs from the declared upstream`);
-  assert.equal(model.api, 'openai-completions', `${label}: only OpenAI-compatible chat models are verified through Headroom`);
+  assert.ok(routedApis[model.api], `${label}: ${model.api} models are not verified through Headroom`);
+  assert.equal(model.baseUrl, routedApis[model.api], `${label}: catalog base URL differs from the declared upstream`);
+  assert.ok(model.baseUrl.startsWith(`${goOrigin}/`), `${label}: catalog base URL ${model.baseUrl} is not under the declared Go origin ${goOrigin}`);
   const map = model.thinkingLevelMap;
-  assert.ok(thinking, `${label}: ${selector} needs an explicit thinking level`);
-  assert.ok(!map || map[thinking] !== null, `${label}: ${provider}/${id} does not accept thinking level ${thinking}`);
+  if (thinking) assert.ok(!map || map[thinking] !== null, `${label}: ${provider}/${id} does not accept thinking level ${thinking}`);
+  else assert.ok(!map, `${label}: ${provider}/${id} has thinking variants; give ${selector} an explicit level`);
   return model;
 }
 for (const [role, selector] of Object.entries(f.roles)) verify(`role ${role}`, selector);
 for (const [agent, selector] of Object.entries(f.taskAgents)) verify(`agent ${agent}`, selector);
 assert.ok(verify('vision', f.roles.vision).input.includes('image'), 'the vision role needs an image-capable model');
 
-const flash = ['opencode-go/glm-5.3-flash:low'], mimo = ['opencode-go/mimo-v2.6-flash:off'], glm52 = 'opencode-go/glm-5.2';
+const flash = ['opencode-go/glm-5.3-flash:low'], mimo = ['opencode-go/mimo-v2.6-flash:off'], mimoPro = ['opencode-go/mimo-v2.6-pro'];
 assert.equal(f.modelFallback, true, 'Razer must fall back when a model is rate limited, exhausted or overloaded');
 assert.deepEqual(f.fallbackChains, {
-  default: [`${glm52}:high`], plan: [`${glm52}:high`], slow: [`${glm52}:max`], advisor: [`${glm52}:high`],
+  default: mimoPro, plan: mimoPro, slow: mimoPro, advisor: mimoPro,
   smol: mimo, commit: mimo, widget: mimo, tiny: flash, memory: flash, vision: flash,
 });
 for (const [key, chain] of Object.entries(f.fallbackChains)) {
@@ -88,15 +98,16 @@ for (const [key, chain] of Object.entries(f.fallbackChains)) {
   }
 }
 
-assert.match(f.agents.build, /model: opencode-go\/kimi-k2\.7-code\nthinking: off/);
-assert.match(f.agents.plan, /model: opencode-go\/glm-5\.3\nthinking: high/);
+assert.match(f.agents.build, /model: opencode-go\/kimi-k3\.1-pro\nthinking: low/);
+assert.match(f.agents.plan, /model: opencode-go\/kimi-k3\.1-pro\nthinking: high/);
 assert.match(f.agents.scout, /model: opencode-go\/glm-5\.3-flash\nthinking: low/);
 assert.match(f.agents.explore, /model: opencode-go\/mimo-v2\.6-flash\nthinking: off/);
-assert.match(f.agents.title, /model: opencode-go\/mimo-v2\.6-flash\nthinking: off/);
+assert.match(f.agents.title, /model: opencode-go\/subq-savant-1\.4-free\nthinking: low/);
 
-// Neither a Zen model (`opencode/...`) nor one of Go's own `-free` models (refused outside OpenCode too) is configured.
+// Neither a Zen model (`opencode/...`) nor a training-blocked contributor model is configured; Go's
+// subq-savant-1.4-free is the verified exception that answers from Pi under the workspace privacy settings.
 const selectors = [...Object.values(f.roles), ...Object.values(f.taskAgents), ...Object.values(f.fallbackChains).flat()];
-for (const selector of selectors) assert.ok(/^(@\w+|opencode-go\/[^/:]+(:\w+)?)$/.test(selector) && !selector.includes('-free'), `${selector} is not a paid Go model`);
+for (const selector of selectors) assert.ok(/^(@\w+|opencode-go\/[^/:]+(:\w+)?)$/.test(selector) && (!selector.includes('-free') || selector.includes('subq-savant-1.4-free')), `${selector} is not a usable Go model`);
 
 const everything = JSON.stringify({ settings: f.settings, agents: f.agents, mcp: readFileSync(f.mcpFile, 'utf8') });
 for (const needle of ['llm-platform', 'llmplatform', 'snooguts']) assert.ok(!everything.includes(needle), `Razer's Pi configuration mentions ${needle}`);

@@ -30,21 +30,23 @@ Selector thinking suffixes win over the global `defaultThinkingLevel`.
 ## Razer
 
 Razer has no LLM Platform, so `users/adriel/default.nix` sets every role and the `build`, `scout` and `explore` agents
-on Pi's built-in `opencode-go` and `opencode` providers (reusing the models OpenCode already uses there). Provider IDs
-are Pi's, not OpenCode's `#variant` syntax. Pi's catalog marks `null` for thinking levels a model does not accept, so
-selectors use only accepted levels: `low`, `high` and `max` for GLM-5.3, GLM-5.3-Flash and the free DeepSeek, and `off`
-for Kimi K2.7 Code, which has no variants.
+on Pi's built-in `opencode-go` provider. Provider IDs are Pi's, not OpenCode's `#variant` syntax. Pi's catalog marks
+`null` for thinking levels a model does not accept, so selectors use only accepted levels: `low`, `high` and `max` for
+Kimi K3.1 Pro and GLM-5.3-Flash, `low`/`high`/`max` for SubQ Savant 1.4 Free, and no suffix for the
+MiMo V2.6 models, which have no variants. Kimi K2.7 Code, GLM-5.2 and Beam Free left the Go plan in December 2026
+(live 400: "isn't included in OpenCode Go"). Qwen4 Max also left the roles: it burned its $15 Go cap in one
+planning session, so the strong roles use Kimi K3.1 Pro instead. The selector set below was verified live on 2026-12-16.
 
 | Role | Razer selector | Note |
 |---|---|---|
-| default | `opencode-go/kimi-k2.7-code:off` | Conversation, `/build` |
-| plan | `opencode-go/glm-5.3:high` | `/plan` |
-| slow | `opencode-go/glm-5.3:max` | `/slow`, `ultrathink` |
+| default | `opencode-go/kimi-k3.1-pro:low` | Conversation, `/build` |
+| plan | `opencode-go/kimi-k3.1-pro:high` | `/plan` |
+| slow | `opencode-go/kimi-k3.1-pro:max` | `/slow`, `ultrathink`; Kimi's max effort |
 | smol | `opencode-go/glm-5.3-flash:low` | commit and widget follow it |
-| tiny | `opencode-go/beam-free:low` | Titles and `/memory`; free, OpenAI-compatible, supports thinking levels low+ |
-| task | `opencode-go/kimi-k2.7-code:off` | Exported task definitions |
+| tiny | `opencode-go/subq-savant-1.4-free:low` | Titles and `/memory`; free for a limited time (TODO.md), responses API |
+| task | `opencode-go/kimi-k3.1-pro:low` | Exported task definitions |
 | advisor | `opencode-go/glm-5.3:high` | Different family from the Kimi conversation roles |
-| vision | `opencode-go/kimi-k2.7-code:off` | GLM-5.3 is text-only |
+| vision | `opencode-go/kimi-k3.1-pro:low` | Kimi accepts images |
 
 Agents: `build` = Kimi, `plan` = `@plan`, `scout` = `opencode-go/glm-5.3-flash:low`,
 `explore` = `opencode-go/mimo-v2.6-flash:off`, `title` = `@tiny`.
@@ -54,12 +56,12 @@ then `default`; these are keyed by role. Agents never fall back.
 
 | Role | Fallback |
 |---|---|
-| default (also task) | `opencode-go/glm-5.2:high` |
-| plan, advisor | `opencode-go/glm-5.2:high` |
-| slow | `opencode-go/glm-5.2:max` |
+| default (also task) | `opencode-go/mimo-v2.6-pro` |
+| plan, advisor | `opencode-go/mimo-v2.6-pro` |
+| slow | `opencode-go/mimo-v2.6-pro` |
 | smol, commit, widget | `opencode-go/mimo-v2.6-flash:off` |
 | tiny, memory | `opencode-go/glm-5.3-flash:low` |
-| vision | `opencode-go/glm-5.3-flash:low` (GLM-5.2 is text-only) |
+| vision | `opencode-go/glm-5.3-flash:low` (image-capable, cheaper hop) |
 
 | Role | Default selector | Actual consumer |
 |---|---|---|

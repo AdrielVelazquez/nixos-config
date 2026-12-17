@@ -132,54 +132,59 @@ in
 
   # Pi uses OpenCode Go only. Its sign-in comes from the SOPS secret `opencodego_api_key` (see local.pi.apiKeys
   # below); `/login` still works as a fallback. OpenCode Zen is not configured: its free models are refused for
-  # any client but OpenCode ("free tier can only be used from within opencode"), and Go's own `-free` models are
-  # left out for the same reason. GLM-5.3 and GLM-5.3-Flash accept only low/high/max; Kimi K2.7 Code and
-  # MiMo V2.6 Flash have no thinking variants, so they run with thinking off. The `pi-razer` check verifies
-  # every selector against Pi's catalog.
+  # any client but OpenCode ("free tier can only be used from within opencode"). Go's own free models are a
+  # separate case: subq-savant-1.4-free answers from Pi (verified live 2026-12-16), while beam-contributor and
+  # iceman-contributor-free are refused by the workspace privacy setting (training endpoints off). Kimi K2.7
+  # Code, GLM-5.2 and Beam Free left the Go plan in December 2026 and return 400; their replacements below were
+  # each verified live. GLM-5.3-Flash and Kimi K3.1 Pro accept low/high/max; MiMo V2.6 has no variants.
+  # The `pi-razer` check verifies every selector against Pi's catalog.
   local.pi.modelRoles = {
     enable = true;
     roles = {
-      default = "opencode-go/kimi-k2.7-code:off";
-      plan = "opencode-go/glm-5.3:high";
-      slow = "opencode-go/glm-5.3:max";
+      default = "opencode-go/kimi-k3.1-pro:low";
+      # Kimi K3.1 Pro for the strong roles: Qwen4 Max burned through its $15 Go cap in one
+      # planning session, and plan/slow no longer need a second family. Kimi takes :max.
+      plan = "opencode-go/kimi-k3.1-pro:high";
+      slow = "opencode-go/kimi-k3.1-pro:max";
       smol = "opencode-go/glm-5.3-flash:low";
       commit = "@smol";
       widget = "@smol";
-      tiny = "opencode-go/beam-free:low";
+      # Free for a limited time (see TODO.md); the flash fallback covers its retirement.
+      tiny = "opencode-go/subq-savant-1.4-free:low";
       memory = "@tiny";
-      task = "opencode-go/kimi-k2.7-code:off";
+      task = "opencode-go/kimi-k3.1-pro:low";
       # A second model family from the default gives /advisor an independent review.
       advisor = "opencode-go/glm-5.3:high";
-      # GLM-5.3 is text-only; Kimi accepts images.
-      vision = "opencode-go/kimi-k2.7-code:off";
+      # Kimi accepts images.
+      vision = "opencode-go/kimi-k3.1-pro:low";
     };
     taskAgents = {
-      build = "opencode-go/kimi-k2.7-code:off";
+      build = "opencode-go/kimi-k3.1-pro:low";
       scout = "opencode-go/glm-5.3-flash:low";
       explore = "opencode-go/mimo-v2.6-flash:off";
       reviewer = "opencode-go/glm-5.3:high";
     };
-    # Go limits are a dollar cap per model, and GLM-5.3 has the smallest, so each role has a model with its
-    # own cap to move to. Pi falls back on rate limits, quota, overload and context overflow, never on
-    # authentication errors, and agents (build, scout, explore, title) are fixed and never fall back.
+    # Go limits are a dollar cap per model, so each role has a model with its own cap to move to.
+    # Pi falls back on rate limits, quota, overload and context overflow, never on authentication
+    # errors, and agents (build, scout, explore, title) are fixed and never fall back.
     modelFallback = true;
     fallbackChains =
       let
-        glm52 = "opencode-go/glm-5.2";
+        mimoPro = "opencode-go/mimo-v2.6-pro";
         flash = [ "opencode-go/glm-5.3-flash:low" ];
         mimo = [ "opencode-go/mimo-v2.6-flash:off" ];
       in
       {
-        default = [ "${glm52}:high" ];
-        plan = [ "${glm52}:high" ];
-        slow = [ "${glm52}:max" ];
-        advisor = [ "${glm52}:high" ];
+        default = [ mimoPro ];
+        plan = [ mimoPro ];
+        slow = [ mimoPro ];
+        advisor = [ mimoPro ];
         smol = mimo;
         commit = mimo;
         widget = mimo;
         tiny = flash;
         memory = flash;
-        # GLM-5.3-Flash takes images; GLM-5.2 does not.
+        # GLM-5.3-Flash takes images; MiMo V2.6 Pro does too, but flash is the cheaper hop.
         vision = flash;
       };
   };

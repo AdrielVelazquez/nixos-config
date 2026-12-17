@@ -347,25 +347,24 @@ models are refused for any client but OpenCode, and Go is the plan in use. Its r
 
 | Role | Selector | Why |
 |---|---|---|
-| default, task, vision | `opencode-go/kimi-k2.7-code:off` | The OpenCode `build` model. Kimi accepts images and has no thinking variants. |
-| plan, advisor | `opencode-go/glm-5.3:high` | The OpenCode `plan` model; a different family from `default` for `/advisor`. |
-| slow | `opencode-go/glm-5.3:max` | GLM-5.3 accepts only `low`, `high` and `max`. |
+| default, task, vision | `opencode-go/kimi-k3.1-pro:low` | Kimi K3.1 Pro accepts images and `low`/`high`/`max`; replaced Kimi K2.7 Code, which left Go in December 2026. |
+| plan, slow | `opencode-go/kimi-k3.1-pro:high` / `:max` | Qwen4 Max burned through its $15 Go cap in one planning session, so both strong roles use Kimi K3.1 Pro (which accepts `max`). |
+| advisor | `opencode-go/glm-5.3:high` | A different family from the Kimi conversation roles for independent review. |
 | smol (commit, widget follow) | `opencode-go/glm-5.3-flash:low` | Cheap, image-capable. |
-| tiny (memory follows) | `opencode-go/beam-free:low` | Free and OpenAI-compatible; supports thinking levels low+. |
+| tiny (memory follows) | `opencode-go/subq-savant-1.4-free:low` | Free for a limited time (TODO.md); responses API, `low`/`high`/`max`; replaced Beam Free, which left Go. |
 
-Subagents: `build` is Kimi, `plan` follows the `plan` role, `scout` is GLM-5.3-Flash/low, and `explore`
-and `title` use MiMo V2.6 Flash. `checks.pi-razer` resolves every selector against Pi's own
+Subagents: `build` is Kimi K3.1 Pro, `plan` follows the `plan` role, `scout` is GLM-5.3-Flash/low, `reviewer`
+is GLM-5.3/high, and `explore` uses MiMo V2.6 Flash (`title` follows `@tiny`). `checks.pi-razer` resolves every selector against Pi's own
 model catalog (model exists, thinking level accepted, vision role takes images, declared upstream
 equals the catalog base URL) and refuses any `llm-platform` text in the generated configuration.
 
 **Fallbacks.** `modelFallback` is on, with a chain per role in `users/adriel/default.nix`. Go's limits are a
-dollar cap per model and GLM-5.3 (`plan`, `slow`, `advisor`) has the smallest, so those roles move to GLM-5.2 at
-the same effort, which has its own cap. `default` also falls back to GLM-5.2, whose 1M context is larger than
-Kimi's 262k. `smol`, `commit` and `widget` move to MiMo V2.6 Flash, and `tiny` and `memory` to GLM-5.3-Flash,
+dollar cap per model, so `default`, `plan`, `slow` and `advisor` move to MiMo V2.6 Pro (its own cap, no variants;
+it replaced GLM-5.2, which left Go). `smol`, `commit` and `widget` move to MiMo V2.6 Flash, and `tiny` and `memory` to GLM-5.3-Flash,
 which also backs `vision` because it takes images. Pi falls back on rate limits, quota, overload, 5xx and context
 overflow, with a 60 s cooldown for the failed model, and never on authentication errors. Agents (`build`,
 `scout`, `explore`, `title`) are fixed at build time and never fall back. `checks.pi-razer` requires every
-candidate to exist in the catalog, accept its thinking level, use the OpenAI-compatible API and, for `vision`,
+candidate to exist in the catalog, accept its thinking level, use a live-verified Headroom-routed API and, for `vision`,
 take images.
 
 **Usage.** `local.pi.goUsage` is on by default when `local.pi.apiKeys.opencode-go` is set. It adds a footer
