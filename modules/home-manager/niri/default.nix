@@ -455,7 +455,15 @@ in
             toggle-keyboard-shortcuts-inhibit = { };
           };
           "Mod+Shift+E".quit = { };
-          "Mod+Shift+P".power-off-monitors = { };
+          "Mod+Shift+P" = {
+            _props.allow-when-locked = true;
+            spawn = [
+              (lib.getExe niriPackage)
+              "msg"
+              "action"
+              "power-off-monitors"
+            ];
+          };
         };
       };
     };
