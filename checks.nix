@@ -280,8 +280,15 @@ let
   cudaArchitectureFlags =
     package:
     builtins.filter (flag: lib.hasPrefix "-DCMAKE_CUDA_ARCHITECTURES" flag) (package.cmakeFlags or [ ]);
-  targetsOnlySm120 =
-    package: cudaArchitectureFlags package == [ "-DCMAKE_CUDA_ARCHITECTURES:STRING=120" ];
+  includesSm120 =
+    package:
+    let
+      flags = cudaArchitectureFlags package;
+    in
+    builtins.length flags == 1
+    && builtins.elem "120" (
+      lib.splitString ";" (lib.removePrefix "-DCMAKE_CUDA_ARCHITECTURES:STRING=" (builtins.head flags))
+    );
   waybarAudio = razerHome.programs.waybar.settings.mainBar.pulseaudio;
 
   frameworkServices = frameworkSystem.systemd.services;
@@ -885,8 +892,11 @@ let
             message = "Razer integrated-GPU variables must not leak into the global session";
           }
           {
-            assertion = builtins.length razerLlama == 1 && targetsOnlySm120 (builtins.head razerLlama);
-            message = "embedded Razer Home Manager must provide CUDA llama-cpp for sm_120 only";
+            assertion =
+              !(razerSystem.nixpkgs.config ? cudaCapabilities)
+              && builtins.length razerLlama == 1
+              && includesSm120 (builtins.head razerLlama);
+            message = "embedded Razer Home Manager must provide CUDA llama-cpp using default cudaCapabilities (including sm_120) so cache.nixos-cuda.org hits";
           }
         ]
       );
