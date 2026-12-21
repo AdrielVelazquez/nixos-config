@@ -2,6 +2,9 @@
 
 {
   nix.settings = {
+    max-substitution-jobs = 32;
+    http-connections = 50;
+
     substituters = [
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"

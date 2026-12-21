@@ -102,7 +102,9 @@ do
 done
 
 expect_rendered "--flake .#razer14" switch razer14
+expect_rendered "powerprofilesctl launch -p performance" switch razer14
 expect_rendered "--flake .#razer14 --show-trace" switch-trace razer14
+expect_rendered "powerprofilesctl launch -p performance" build razer14
 expect_rendered "--flake .#razer14" build razer14
 expect_rendered "--flake .#razer14" test razer14
 expect_rendered "--flake .#razer14" dry-run razer14

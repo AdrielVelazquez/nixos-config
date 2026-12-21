@@ -7,6 +7,10 @@
 # `{{inhibit}}` so closing the lid mid-`just switch` doesn't kill the build.
 inhibit := 'systemd-inhibit --why="Running just task for nixos" --who=just --mode=block'
 
+# Hold the `performance` power profile during builds/switches when
+# power-profiles-daemon allows it; fall back transparently otherwise.
+perf := "sh -c 'if command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl launch -p performance -r \"Building NixOS configuration\" -- true >/dev/null 2>&1; then exec powerprofilesctl launch -p performance -r \"Building NixOS configuration\" -- \"$@\"; else exec \"$@\"; fi' _"
+
 # Default recipe - show help
 default:
     @just --list
@@ -109,21 +113,21 @@ list-homes:
 
 # Rebuild and switch to the Razer NixOS configuration
 switch hostname:
-    {{inhibit}} sudo nixos-rebuild switch --flake .#{{hostname}}
+    {{perf}} {{inhibit}} sudo nixos-rebuild switch --flake .#{{hostname}}
 
 # Same as `just switch` but with `--show-trace` for debugging eval errors.
 switch-trace hostname:
-    {{inhibit}} sudo nixos-rebuild switch --flake .#{{hostname}} --show-trace
+    {{perf}} {{inhibit}} sudo nixos-rebuild switch --flake .#{{hostname}} --show-trace
 
 # Build NixOS configuration without switching
 # See `just switch` for available hosts
 build hostname:
-    {{inhibit}} nixos-rebuild build --flake .#{{hostname}}
+    {{perf}} {{inhibit}} nixos-rebuild build --flake .#{{hostname}}
 
 # Test NixOS configuration (switch temporarily, reverts on reboot)
 # See `just switch` for available hosts
 test hostname:
-    {{inhibit}} sudo nixos-rebuild test --flake .#{{hostname}}
+    {{perf}} {{inhibit}} sudo nixos-rebuild test --flake .#{{hostname}}
 
 # Dry-run build to see what would change
 # See `just switch` for available hosts
@@ -146,19 +150,19 @@ switch-generation gen:
 # Use `home-activate-cachyos` when an inhibit wrapper is desirable.
 # Switch Home Manager configuration (requires home-manager installed)
 home-switch config:
-    home-manager switch --flake .#{{config}}
+    {{perf}} home-manager switch --flake .#{{config}}
 
 # Build Home Manager configuration (requires home-manager installed)
 home-build config:
-    home-manager build --flake .#{{config}}
+    {{perf}} home-manager build --flake .#{{config}}
 
 # Activate Home Manager via nix run (for non-NixOS systems without home-manager CLI)
 home-activate config:
-    {{inhibit}} nix run .#homeConfigurations.{{config}}.activationPackage
+    {{perf}} {{inhibit}} nix run .#homeConfigurations.{{config}}.activationPackage
 
 # Activate cachyos-framework13 home config (convenience alias)
 home-activate-cachyos:
-    {{inhibit}} nix --extra-experimental-features 'nix-command flakes' run .#homeConfigurations.cachyos-framework13.activationPackage --show-trace
+    {{perf}} {{inhibit}} nix --extra-experimental-features 'nix-command flakes' run .#homeConfigurations.cachyos-framework13.activationPackage --show-trace
 
 # ============================================================================
 # System Manager Commands (Non-NixOS Linux)
@@ -191,12 +195,12 @@ system-manager-eval config:
 
 # Build a system-manager configuration without activating it
 system-manager-build config:
-    {{inhibit}} nix build '.#systemConfigs.{{config}}' --no-link
+    {{perf}} {{inhibit}} nix build '.#systemConfigs.{{config}}' --no-link
 
 # Activate system-manager configuration
 # Available config: cachyos-framework13
 system-manager-switch config:
-    {{inhibit}} sudo /nix/var/nix/profiles/default/bin/nix --extra-experimental-features 'nix-command flakes' run '.#system-manager' -- switch --flake '.#{{config}}' --nix-option show-trace true
+    {{perf}} {{inhibit}} sudo /nix/var/nix/profiles/default/bin/nix --extra-experimental-features 'nix-command flakes' run '.#system-manager' -- switch --flake '.#{{config}}' --nix-option show-trace true
 
 # Bootstrap CachyOS Framework 13 from scratch (system-manager + home-manager)
 bootstrap-cachyos: bootstrap-cachyos-prereqs
@@ -270,7 +274,7 @@ corne-update *parts='right left': corne-build
 
 # Show diff between current and new configuration
 diff hostname:
-    {{inhibit}} nixos-rebuild build --flake .#{{hostname}} && nvd diff /run/current-system result
+    {{perf}} {{inhibit}} nixos-rebuild build --flake .#{{hostname}} && nvd diff /run/current-system result
 
 # Show flake inputs
 inputs:
