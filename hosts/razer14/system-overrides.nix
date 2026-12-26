@@ -202,6 +202,10 @@
     open = true;
     nvidiaSettings = false;
     package = config.boot.kernelPackages.nvidiaPackages.latest;
+    # Open modules >=595 default NVreg_UseKernelSuspendNotifiers=1 even when
+    # powerManagement.enable = false; on 620.85.02 this hangs power_down()
+    # after swsusp_write() with a black screen and power LED stuck on (~23W).
+    moduleParams.nvidia.NVreg_UseKernelSuspendNotifiers = 0;
   };
 
   hardware.nvidia.prime = {
