@@ -319,12 +319,13 @@ test('describeActivity and workingMessage say what is running and, once it matte
   assert.equal(core.workingMessage('Running ls', 72000), 'Running ls · 1m 12s');
 });
 
-test('footerStatuses shows a non-default role as a badge, drops constants and keeps the rest', () => {
+test('footerStatuses shows a non-default role as a badge, parses routed models, drops constants and keeps the rest', () => {
   const statuses = (entries) => new Map(Object.entries(entries));
   assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'role: default', lsp: 'LSP gopls ●' })), { rest: ['LSP gopls ●'] });
   assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'role: plan' })), { role: 'plan', rest: [] });
-  assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'slow → llm-platform/claude • high', 'ast-grep': 'ast-grep RW', todo: 'todo 1/3' })), { role: 'slow', rest: ['todo 1/3'] });
-  assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'default → p/m • medium' })), { rest: [] });
+  assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'slow → llm-platform/claude • high', 'ast-grep': 'ast-grep RW', todo: 'todo 1/3' })), { role: 'slow', routed: { provider: 'llm-platform', id: 'claude', thinkingLevel: 'high' }, rest: ['todo 1/3'] });
+  assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'default → p/m • medium' })), { routed: { provider: 'p', id: 'm', thinkingLevel: 'medium' }, rest: [] });
+  assert.deepEqual(core.footerStatuses(statuses({ 'model-roles': 'default → openrouter/anthropic/claude-sonnet' })), { routed: { provider: 'openrouter', id: 'anthropic/claude-sonnet' }, rest: [] });
   assert.deepEqual(core.footerStatuses(statuses({ blank: '  \n ' })), { rest: [] });
 });
 
@@ -817,4 +818,52 @@ test('primary question lifecycle replaces progress with a static waiting footer 
     h.handlers.get('agent_start')({}, h.ctx); start({ toolName: 'question', toolCallId: 'q4' });
     h.stop(); assert.ok(!line().includes('Waiting'), 'shutdown clears the pending question');
   } finally { component.dispose(); h.stop(); }
+});
+
+test('prompt panel meta row shows the resolved physical model for virtual roles and leaves explicit models unchanged', () => {
+  const h = harness();
+  const catalog = new Map([
+    ['opencode-go/deepseek-v4.1-flash', { provider: 'opencode-go', id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', reasoning: true }],
+    ['opencode-go/kimi-k3.1-pro', { provider: 'opencode-go', id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', reasoning: true }],
+    ['opencode-go/hy4-flash', { provider: 'opencode-go', id: 'hy4-flash', name: 'Hy4-Flash', reasoning: true }],
+    ['opencode-go/glm-5.3', { provider: 'opencode-go', id: 'glm-5.3', name: 'GLM-5.3', reasoning: true }],
+  ]);
+  h.ctx.modelRegistry = { find: (provider, id) => catalog.get(`${provider}/${id}`) };
+  h.start();
+  const statuses = new Map();
+  const footerComponent = h.calls.find(([kind]) => kind === 'footer')[1](
+    { requestRender() {} },
+    theme,
+    { getGitBranch: () => null, getExtensionStatuses: () => statuses, onBranchChange: () => () => {} },
+  );
+  const tui = { mode: 'regular', terminal: { rows: 12, columns: 100 }, requestRender() {} };
+  const editor = splashEditor(h, tui);
+  const metaLine = () => editor.render(100).map(core.stripAnsi).find((line) => line.includes('·')) ?? '';
+  try {
+    h.ctx.model = { provider: 'roles', id: 'auto', name: 'Auto roles', reasoning: true };
+    h.ctx.thinkingLevel = 'low';
+    statuses.set('model-roles', 'default → opencode-go/deepseek-v4.1-flash • low');
+    assert.equal(metaLine().trim(), '┃  Build · auto → DeepSeek V4.1 Flash opencode-go · low');
+
+    statuses.set('model-roles', 'plan → opencode-go/kimi-k3.1-pro • high');
+    h.ctx.thinkingLevel = 'high';
+    assert.equal(metaLine().trim(), '┃  Plan · auto → Kimi K3.1 Pro opencode-go · high');
+
+    h.ctx.model = { provider: 'roles', id: 'slow', name: 'Role: slow', reasoning: true };
+    statuses.set('model-roles', 'slow → opencode-go/kimi-k3.1-pro • max');
+    assert.equal(metaLine().trim(), '┃  Slow · role → Kimi K3.1 Pro opencode-go · max');
+
+    h.ctx.model = { provider: 'roles', id: 'auto', name: 'Auto roles', reasoning: true };
+    statuses.set('model-roles', 'tiny → opencode-go/hy4-flash • off');
+    assert.equal(metaLine().trim(), '┃  Tiny · auto → Hy4-Flash opencode-go');
+
+    // Explicit physical model must not show an auto/role prefix even if a stale status exists.
+    h.ctx.model = catalog.get('opencode-go/glm-5.3');
+    h.ctx.thinkingLevel = 'high';
+    statuses.set('model-roles', 'role: default');
+    assert.equal(metaLine().trim(), '┃  Build · GLM-5.3 opencode-go · high');
+  } finally {
+    footerComponent.dispose();
+    h.stop();
+  }
 });

@@ -120,15 +120,22 @@ class PanelEditor extends CustomEditor {
       return t.fg("bashMode", t.bold("shell")) + t.fg("dim", local ? "  output stays local" : "  output goes to the model");
     }
     const model = current?.model;
-    const agent = roleLabel(statusData ? footerStatuses(statusData.getExtensionStatuses()).role : undefined);
+    const status = statusData ? footerStatuses(statusData.getExtensionStatuses()) : undefined;
+    const agent = roleLabel(status?.role);
     const dot = t.fg("dim", " · ");
     if (!model) return t.fg(agent === "Build" ? "borderAccent" : "customMessageLabel", t.bold(agent)) + dot + t.fg("dim", "no model selected");
-    const level = current?.thinkingLevel ?? "off";
+    const routed = model.provider === "roles" ? status?.routed : undefined;
+    const target = routed ? current?.modelRegistry?.find?.(routed.provider, routed.id) : undefined;
+    const level = (routed?.thinkingLevel ?? current?.thinkingLevel ?? "off") as string;
+    const reasoning = routed ? (target ? target.reasoning : (model.reasoning ?? Boolean(routed.thinkingLevel))) : model.reasoning;
     const token = ({ off: "thinkingOff", minimal: "thinkingMinimal", low: "thinkingLow", medium: "thinkingMedium", high: "thinkingHigh", xhigh: "thinkingXhigh", max: "thinkingMax" } as const)[level as "off"] ?? "thinkingOff";
+    const modelText = routed
+      ? t.fg("dim", `${model.id === "auto" ? "auto" : "role"} → `) + t.fg("text", target?.name || routed.id) + " " + t.fg("dim", routed.provider)
+      : t.fg("text", model.name || model.id) + " " + t.fg("dim", model.provider);
     return [
       t.fg(agent === "Build" ? "borderAccent" : "customMessageLabel", t.bold(agent)),
-      t.fg("text", model.name || model.id) + " " + t.fg("dim", model.provider),
-      model.reasoning && level !== "off" ? t.fg(token, level) : "",
+      modelText,
+      reasoning && level !== "off" ? t.fg(token, level) : "",
     ]
       .filter(Boolean)
       .join(dot);

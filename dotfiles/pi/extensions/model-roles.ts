@@ -146,16 +146,33 @@ export function createModelRoles(pi: ExtensionAPI, options: Config = {}) {
     mkdirSync(getAgentDir(), { recursive: true });
     saveJSON(overlayPath, validated); overlay = validated; effective();
   };
+  const syncThinking = (ctx: ExtensionContext) => {
+    selectingMode = true;
+    try { pi.setThinkingLevel(thinkingOverride ?? resolveRole(mode, config, physical(ctx), pi.getThinkingLevel()).thinkingLevel); }
+    finally { selectingMode = false; }
+  };
+  const publishStatus = (ctx: ExtensionContext, selectedModel = ctx.model, thinking: Thinking = pi.getThinkingLevel()) => {
+    if (selectedModel?.provider === "roles") {
+      const targetRole = selectedModel.id === "auto" ? mode : selectedModel.id;
+      try {
+        const resolved = resolveRole(targetRole, config, physical(ctx), thinking);
+        const level = selectedModel.id === "auto" && thinkingOverride !== undefined ? thinkingOverride : resolved.thinkingLevel;
+        ctx.ui.setStatus("model-roles", `${targetRole} → ${modelKey(resolved.model)} • ${level}`);
+        return;
+      } catch {
+        ctx.ui.setStatus("model-roles", `role: ${targetRole}`);
+        return;
+      }
+    }
+    ctx.ui.setStatus("model-roles", `role: ${mode}`);
+  };
   const setRole = (name: string, selector: string | null, ctx: ExtensionContext) => {
     if (!/^[a-z][\w-]*$/.test(name) || name === "auto") throw new Error("Role must be a lowercase name other than auto");
     const candidate = mergeConfig(config, { modelRoles: { [name]: selector } });
     resolveRole(name, candidate, physical(ctx), pi.getThinkingLevel());
     persist({ ...overlay, modelRoles: { ...overlay.modelRoles, [name]: selector } }); register(name);
-  };
-  const syncThinking = (ctx: ExtensionContext) => {
-    selectingMode = true;
-    try { pi.setThinkingLevel(thinkingOverride ?? resolveRole(mode, config, physical(ctx), pi.getThinkingLevel()).thinkingLevel); }
-    finally { selectingMode = false; }
+    if (ctx.model?.provider === "roles" && ctx.model.id === "auto" && thinkingOverride === undefined) syncThinking(ctx);
+    publishStatus(ctx);
   };
   const selectMode = async (name: string, ctx: ExtensionContext) => {
     resolveRole(name, config, physical(ctx), pi.getThinkingLevel());
@@ -170,12 +187,20 @@ export function createModelRoles(pi: ExtensionAPI, options: Config = {}) {
       if (!virtual || !await pi.setModel(virtual)) throw new Error("Cannot select roles/auto");
       syncThinking(ctx);
     } finally { selectingMode = false; }
-    ctx.ui.setStatus("model-roles", `role: ${mode}`);
+    publishStatus(ctx, virtual);
   };
+  pi.on("model_select", (event, ctx) => {
+    if (selectingMode) return;
+    if (event.source !== "restore" && event.model.provider === "roles" && event.model.id === "auto") syncThinking(ctx);
+    publishStatus(ctx, event.model);
+  });
   pi.on("thinking_level_select", (event, ctx) => {
-    if (selectingMode || ctx.model?.provider !== "roles" || ctx.model.id !== "auto") return;
-    thinkingOverride = event.level;
-    pi.appendEntry("model-roles-thinking", { mode, level: event.level });
+    if (selectingMode || ctx.model?.provider !== "roles") return;
+    if (ctx.model.id === "auto") {
+      thinkingOverride = event.level;
+      pi.appendEntry("model-roles-thinking", { mode, level: event.level });
+    }
+    publishStatus(ctx, ctx.model, event.level);
   });
   pi.on("session_start", (_event, ctx) => {
     titleController.abort(); titleController = new AbortController(); titlePending = false;
@@ -202,7 +227,7 @@ export function createModelRoles(pi: ExtensionAPI, options: Config = {}) {
     ordinaryTools = undefined;
     if (mode === "plan") enterPlanTools();
     if (ctx.model?.provider === "roles" && ctx.model.id === "auto") syncThinking(ctx);
-    ctx.ui.setStatus("model-roles", `role: ${mode}`);
+    publishStatus(ctx);
   });
   pi.on("session_shutdown", (_event, ctx) => { titleController.abort(); restoreTools(); ctx.ui.setStatus("model-roles", undefined); ctx.ui.setWidget("model-roles-summary", undefined); });
   pi.on("context", event => ({ messages: omitOlderImages(event.messages, saveImage) }));

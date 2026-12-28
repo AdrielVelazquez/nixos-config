@@ -80,10 +80,33 @@ test('native thinking selection overrides a role default for actual requests and
 });
 test('direct consumers retain their configured thinking and do not replace the interactive role status', async () => {
   const f = fixture(); await f.handlers.get('session_start')({}, f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/primary • high', 'startup publishes the active role and resolved model');
   f.pi.setThinkingLevel('low');
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/primary • low', 'thinking selection updates the published status');
   await f.commands.get('advisor').handler('Review this change', f.ctx);
   assert.equal(f.calls.at(-1).options.reasoning, 'high', 'the advisor keeps its suffix thinking');
-  assert.equal(f.statuses.get('model-roles'), 'role: default', 'consumer routing must not change the Build label');
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/primary • low', 'consumer routing must not change the Build label');
+});
+test('role status tracks mode switches, direct role models, explicit physical models and /role edits', async () => {
+  const f = fixture({ modelRoles: { default: 'fixture/primary:medium', plan: 'fixture/strong:xhigh', slow: 'fixture/strong:high', smol: 'fixture/small:off' } });
+  await f.handlers.get('session_start')({}, f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/primary • medium');
+  await f.shortcuts.get('shift+tab').handler(f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'plan → fixture/strong • xhigh');
+  await f.commands.get('build').handler('', f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/primary • medium');
+  f.ctx.model = { provider: 'roles', id: 'slow' };
+  f.handlers.get('model_select')({ model: f.ctx.model, previousModel: { provider: 'roles', id: 'auto' }, source: 'set' }, f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'slow → fixture/strong • high', 'direct virtual role selection publishes its target');
+  f.ctx.model = { provider: 'fixture', id: 'small' };
+  f.handlers.get('model_select')({ model: f.ctx.model, previousModel: { provider: 'roles', id: 'slow' }, source: 'set' }, f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'role: default', 'explicit physical model clears routed model from status');
+  f.ctx.model = { provider: 'roles', id: 'auto' };
+  f.handlers.get('model_select')({ model: f.ctx.model, previousModel: { provider: 'fixture', id: 'small' }, source: 'set' }, f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/primary • medium', 'returning to roles/auto restores routed status');
+  await f.commands.get('role').handler('default fixture/small:off', f.ctx);
+  assert.equal(f.statuses.get('model-roles'), 'default → fixture/small • off', '/role updates the published status immediately');
+  assert.equal(f.pi.getThinkingLevel(), 'off', '/role syncs thinking when no manual override is active');
 });
 test('a user thinking override does not replace a configured retry fallback level', async () => {
   const f = fixture({ retry: { modelFallback: true, cooldownMs: 60000, fallbackChains: { default: ['fixture/small:off'] } } });

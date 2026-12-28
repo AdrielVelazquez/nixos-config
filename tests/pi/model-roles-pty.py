@@ -108,11 +108,15 @@ def screenshot(name):
     image.save(out / f'{name}.png')
 try:
     resize(120); wait(lambda: any(r.get('startup') for r in records()), 'startup'); idle()
+    wait(lambda: 'default → fixture/primary • high' in visible(), 'startup footer shows resolved default model')
     turn('DEFAULT_PROBE', ['primary'])
     for _ in range(5): send('\x14'); idle(.05)
+    wait(lambda: 'default → fixture/primary • low' in visible(), 'thinking cycle updates resolved model status')
     turn('THINKING_PROBE', ['primary'])
     assert requests[-1].get('reasoning_effort') == 'low', requests[-1]
-    send('\x1b[Z'); idle(); turn('SHIFT_TAB_PLAN_PROBE', ['strong'])
+    send('\x1b[Z'); idle()
+    wait(lambda: 'plan → fixture/strong • high' in visible(), 'shift+tab updates resolved plan model before sending')
+    turn('SHIFT_TAB_PLAN_PROBE', ['strong'])
     assert requests[-1].get('reasoning_effort') == 'high', requests[-1]
     send('\x1b[Z'); idle(); turn('SHIFT_TAB_BUILD_PROBE', ['primary'])
     assert requests[-1].get('reasoning_effort') == 'high', requests[-1]

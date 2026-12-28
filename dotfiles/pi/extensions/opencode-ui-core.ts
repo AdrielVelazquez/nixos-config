@@ -398,9 +398,17 @@ export function activityFill(step: number): string {
 // ---------------------------------------------------------------------------------------------------------
 // Footer statuses
 
+export interface RoutedModel {
+  provider: string;
+  id: string;
+  thinkingLevel?: string;
+}
+
 export interface FooterStatuses {
   /** The active role when it is not the default one: a mode worth seeing, not a constant. */
   role?: string;
+  /** Physical model a virtual role currently routes to, when reported by `model-roles`. */
+  routed?: RoutedModel;
   rest: string[];
 }
 
@@ -408,9 +416,9 @@ export interface FooterStatuses {
 const CONSTANT_STATUSES = new Set(["ast-grep", "model-role-consumer"]);
 
 /**
- * Turn the extension statuses into what the footer shows. `model-roles` reports `role: plan` or
- * `plan → provider/model • high`; only a role other than `default` is worth a badge, and the model it chose is already
- * in the prompt panel. Statuses of constant capabilities are dropped.
+ * Turn the extension statuses into what the footer and prompt panel show. `model-roles` reports `role: plan` or
+ * `plan → provider/model • high`; the role drives the prompt panel's agent badge and the resolved physical model is
+ * shown in the prompt panel when a virtual role is selected. Statuses of constant capabilities are dropped.
  */
 export function footerStatuses(statuses: ReadonlyMap<string, string>): FooterStatuses {
   const out: FooterStatuses = { rest: [] };
@@ -418,8 +426,10 @@ export function footerStatuses(statuses: ReadonlyMap<string, string>): FooterSta
     const clean = text.replace(/[\r\n\t]+/g, " ").trim();
     if (!clean || CONSTANT_STATUSES.has(key)) continue;
     if (key === "model-roles") {
-      const role = /^role: (\S+)$/.exec(clean)?.[1] ?? /^(\S+) →/.exec(clean)?.[1];
+      const route = /^(\S+) → ([^/\s]+)\/(\S+?)(?: • (\S+))?$/.exec(clean);
+      const role = route?.[1] ?? /^role: (\S+)$/.exec(clean)?.[1];
       if (role && role !== "default" && role !== "auto") out.role = role;
+      if (route) out.routed = { provider: route[2], id: route[3], ...(route[4] ? { thinkingLevel: route[4] } : {}) };
       continue;
     }
     out.rest.push(clean);
