@@ -13,7 +13,6 @@
       packages = [ "${inputs.superpowers}" ];
       skills = [
         "${inputs.compound-engineering}/skills/ce-compound"
-        "${inputs.compound-engineering}/skills/ce-compound-refresh"
       ];
     };
     programs.pi-coding-agent.context = builtins.readFile ../../../dotfiles/pi/AGENTS.md;

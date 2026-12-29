@@ -106,7 +106,6 @@ in
       inherit settings;
       skills = {
         ce-compound = "${inputs.compound-engineering}/skills/ce-compound";
-        ce-compound-refresh = "${inputs.compound-engineering}/skills/ce-compound-refresh";
       };
       context = builtins.readFile ../../dotfiles/opencode/AGENTS.md;
       # Home Manager's MCP adapter emits the v1 schema. V2 uses settings.mcp.servers.

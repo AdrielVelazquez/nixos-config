@@ -11,7 +11,7 @@ After meaningful verified work and before handoff, invoke ce-compound with
 mode:non-interactive depth:lightweight. Save only reusable reasoning not already
 clear from code/tests/docs, in the repository's learning directory, never the
 installed skill source. Do not record secrets or unrelated personal information.
-Use ce-compound-refresh only for requested or relevant stale-note reviews.
+Use ce-compound with mode:refresh only for requested or relevant stale-note reviews.
 
 # Questions and approvals
 

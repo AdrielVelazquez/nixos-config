@@ -112,7 +112,6 @@ let
     pname: packages: builtins.filter (package: (package.pname or null) == pname) packages;
   learningSkillNames = [
     "ce-compound"
-    "ce-compound-refresh"
   ];
   learningSkills = pkgs.linkFarm "opencode-learning-skills" (
     map (name: {
@@ -672,7 +671,7 @@ let
                 name:
                 builtins.elem "${inputs.compound-engineering}/skills/${name}" frameworkHome.programs.pi-coding-agent.settings.skills
               ) learningSkillNames;
-            message = "Both hosts must load native Superpowers and only the two pinned CE learning skills";
+            message = "Both hosts must load native Superpowers and the pinned CE learning skill";
           }
           {
             assertion = lib.all (phrase: lib.hasInfix phrase frameworkHome.programs.pi-coding-agent.context) [

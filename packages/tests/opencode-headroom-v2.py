@@ -132,7 +132,9 @@ def main():
                             }
                         ]
                 else:
-                    assert body["contents"][0]["parts"][0]["text"] == "Reply ROUTED.", body
+                    assert body["contents"][0]["parts"][0]["text"] == "Reply ROUTED.", (
+                        body
+                    )
                 chunk = {
                     "candidates": [
                         {
@@ -349,7 +351,9 @@ def main():
         config_dir.mkdir()
         history_path = config_dir / "tool-history.txt"
         history_path.write_text(signature_sentinel)
-        (config_dir / "skills").symlink_to(args.learning_skills, target_is_directory=True)
+        (config_dir / "skills").symlink_to(
+            args.learning_skills, target_is_directory=True
+        )
         plugins = [
             {
                 "package": Path(args.catalog_plugin).resolve().as_uri(),
@@ -371,7 +375,8 @@ def main():
                 }
             )
         config = {
-            "plugins": plugins + [{"package": Path(args.superpowers).resolve().as_uri()}],
+            "plugins": plugins
+            + [{"package": Path(args.superpowers).resolve().as_uri()}],
             "enabled_providers": ["llmplatform"],
             "providers": {
                 "llmplatform": {
@@ -420,19 +425,22 @@ def main():
         learning_paths = sorted(Path(args.learning_skills).glob("*/SKILL.md"))
         assert {path.parent.name for path in learning_paths} == {
             "ce-compound",
-            "ce-compound-refresh",
         }
         for name, reference in (
             ("ce-compound", "research.md"),
-            ("ce-compound-refresh", "modes.md"),
+            ("ce-compound", "refresh/overview.md"),
         ):
-            assert (Path(args.learning_skills) / name / "references" / reference).is_file()
+            assert (
+                Path(args.learning_skills) / name / "references" / reference
+            ).is_file()
         skill_paths += learning_paths
         for skill_path in skill_paths:
             name = skill_path.parent.name
             assert name in discovered_skills, f"Native skill not discovered: {name}"
             assert discovered_skills[name]["content"]
-            assert Path(discovered_skills[name]["path"]).resolve() == skill_path.resolve()
+            assert (
+                Path(discovered_skills[name]["path"]).resolve() == skill_path.resolve()
+            )
         # OpenCode also registers its own help/report skills under /builtin.
         installed_skills = {
             name
@@ -522,9 +530,9 @@ def main():
             headers,
             timeout=30,
         )
-        context = request(opencode_url, f"/api/session/{session}/context", headers=headers)[
-            "data"
-        ]
+        context = request(
+            opencode_url, f"/api/session/{session}/context", headers=headers
+        )["data"]
         assert any(
             part.get("type") == "tool" and part["state"]["status"] == "completed"
             for message in context
@@ -557,13 +565,14 @@ def main():
             "/v1/gemini/models/gemini-3-test:streamGenerateContent?alt=sse",
             "/v1/gemini/models/gemini-3-test:streamGenerateContent?alt=sse",
         ], history_calls
-        context = request(opencode_url, f"/api/session/{session}/context", headers=headers)[
-            "data"
-        ]
+        context = request(
+            opencode_url, f"/api/session/{session}/context", headers=headers
+        )["data"]
         native_messages = [
             message
             for message in context
-            if message["type"] == "assistant" and message["model"]["id"] == "gemini-3-test"
+            if message["type"] == "assistant"
+            and message["model"]["id"] == "gemini-3-test"
         ]
         assert native_messages and not any(
             message.get("error") for message in native_messages
