@@ -4,6 +4,7 @@
   nix.settings = {
     max-substitution-jobs = 32;
     http-connections = 50;
+    download-buffer-size = 536870912;
 
     substituters = [
       "https://cache.nixos.org"

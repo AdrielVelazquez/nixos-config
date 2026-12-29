@@ -373,8 +373,10 @@ let
             message = "systemConfigs.default must not alias the Framework configuration";
           }
           {
-            assertion = (razerSystem.nix.settings.download-buffer-size or 1048576) == 1048576;
-            message = "Linux must use the upstream 1 MiB Nix download buffer default";
+            assertion =
+              (razerSystem.nix.settings.download-buffer-size or null) == 536870912
+              && (frameworkSystem.nix.settings.download-buffer-size or null) == 536870912;
+            message = "Managed Linux hosts must use the shared 512 MiB Nix download buffer";
           }
           {
             assertion = frameworkSystem.nix.settings.trusted-users == [ "root" ];
