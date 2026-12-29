@@ -2,34 +2,19 @@
   lib,
   stdenv,
   fetchPypi,
-  fetchFromGitHub,
   autoPatchelfHook,
   ast-grep,
   difftastic,
   scc,
   python3Packages,
-  pkg-config,
-  oniguruma,
-  uv,
 }:
 
 let
-  pythonPackages = python3Packages.overrideScope (
-    import ./headroom-path-python-dependencies.nix {
-      inherit
-        fetchFromGitHub
-        pkg-config
-        oniguruma
-        uv
-        ;
-      basePythonPackages = python3Packages;
-    }
-  );
   headroomLanguagePack =
-    pythonPackages.callPackage ./tree-sitter-language-pack-path-headroom-compat.nix
+    python3Packages.callPackage ./tree-sitter-language-pack-path-headroom-compat.nix
       { };
 
-  coreDependencies = with pythonPackages; [
+  coreDependencies = with python3Packages; [
     click
     filelock
     hf-xet
@@ -43,12 +28,12 @@ let
     truststore
   ];
 
-  proxyDependencies = with pythonPackages; [
+  proxyDependencies = with python3Packages; [
     fastapi
     h2
     httpx
     magika
-    mcp
+    mcp_1
     onnxruntime
     openai
     orjson
@@ -60,14 +45,14 @@ let
     zstandard
   ];
 
-  compressionDependencies = with pythonPackages; [
+  compressionDependencies = with python3Packages; [
     fastembed
     trafilatura
     tree-sitter
     headroomLanguagePack
   ];
 in
-pythonPackages.buildPythonApplication rec {
+python3Packages.buildPythonApplication rec {
   pname = "headroom-ai";
   version = "0.42.0";
   format = "wheel";
@@ -89,7 +74,7 @@ pythonPackages.buildPythonApplication rec {
   };
 
   nativeBuildInputs = [
-    pythonPackages.pythonRelaxDepsHook
+    python3Packages.pythonRelaxDepsHook
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
 
@@ -117,8 +102,8 @@ pythonPackages.buildPythonApplication rec {
         HEADROOM_TOOL_DESC_STRIP_SEMANTIC=0 \
         HF_HUB_OFFLINE=1 \
         TRANSFORMERS_OFFLINE=1 \
-        PYTHONPATH="$out/${pythonPackages.python.sitePackages}:$PYTHONPATH" \
-        ${pythonPackages.python.interpreter} "$test" -v
+        PYTHONPATH="$out/${python3Packages.python.sitePackages}:$PYTHONPATH" \
+        ${python3Packages.python.interpreter} "$test" -v
     done
     runHook postInstallCheck
   '';
@@ -128,8 +113,8 @@ pythonPackages.buildPythonApplication rec {
     "PYTHONPATH"
     ":"
     (
-      "${placeholder "out"}/${pythonPackages.python.sitePackages}:"
-      + pythonPackages.makePythonPath (pythonPackages.requiredPythonModules dependencies)
+      "${placeholder "out"}/${python3Packages.python.sitePackages}:"
+      + python3Packages.makePythonPath (python3Packages.requiredPythonModules dependencies)
     )
     "--prefix"
     "PATH"
