@@ -130,6 +130,11 @@ in
         tiled = true;
         daemon = true;
       };
+      # No pre-started shells. tuios hands a warm shell its pane variables with
+      # SIGUSR2, but lig's `exec` in .zshrc replaces that zsh and resets its
+      # TRAPUSR2, so the signal killed lig and every new pane closed at once.
+      # Cold shells get the pane variables at spawn. See TODO.md.
+      shell.warm_shells = 0;
       spotlight.enabled = false;
       # No mode pill; the armed leader key still shows as a PREFIX badge. Also
       # drop the pane-count readout, tape and copy indicators and the session
